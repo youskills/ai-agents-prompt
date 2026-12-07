@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Skills & Prompts Hub</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">HUB</div>
+        <div>
+          <h1>AI Skills &amp; Prompts Hub</h1>
+          <p class="subtitle">GitHub 资产安全只读采集 · 保留原文、来源、License 与版本锚点</p>
+        </div>
+      </div>
+      <div class="header-links">
+        <a class="ghost-link" href="/api/v1/resources" target="_blank" rel="noopener noreferrer">API JSON</a>
+        <a class="ghost-link" href="/healthz" target="_blank" rel="noopener noreferrer">健康检查</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="card ingest-card" aria-label="GitHub 仓库采集">
+      <div class="section-head">
+        <div>
+          <h2>采集 GitHub 指定仓库</h2>
+          <p class="muted">仅通过只读接口拉取文件树与文本，第三方仓库内容只作数据解析，不执行任何代码。</p>
+        </div>
+      </div>
+      <form id="ingest-form" class="ingest-form">
+        <label class="field field-grow">
+          <span>仓库地址或 owner/repo</span>
+          <input id="repo-input" name="repo" type="text" placeholder="例如 anthropics/skills 或 https://github.com/owner/repo" required>
+        </label>
+        <label class="field field-ref">
+          <span>分支 / Tag（可选）</span>
+          <input id="ref-input" name="ref" type="text" placeholder="默认仓库主分支">
+        </label>
+        <button id="ingest-btn" type="submit" class="btn btn-primary">采集并解析</button>
+      </form>
+      <div id="ingest-feedback" class="feedback hidden" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="toolbar" aria-label="筛选与检索">
+      <div class="type-tabs" id="type-tabs" role="tablist">
+        <button class="tab active" data-type="" type="button">全部 <span class="count" id="count-all">0</span></button>
+        <button class="tab" data-type="skill" type="button">Skill <span class="count" id="count-skill">0</span></button>
+        <button class="tab" data-type="prompt" type="button">Prompt <span class="count" id="count-prompt">0</span></button>
+        <button class="tab" data-type="workflow" type="button">Workflow <span class="count" id="count-workflow">0</span></button>
+      </div>
+
+      <div class="filters-right">
+        <input id="search-input" class="search-input" type="search" placeholder="搜索标题、描述、标签、仓库或路径...">
+        <select id="status-select" class="select-input" aria-label="状态筛选">
+          <option value="active">仅看生效中 (active)</option>
+          <option value="all">全部状态</option>
+          <option value="draft">草稿 (draft)</option>
+          <option value="archived">已归档 (archived)</option>
+        </select>
+      </div>
+    </section>
+
+    <section aria-label="资源列表">
+      <div id="list-state" class="empty-state hidden"></div>
+      <div id="resource-grid" class="resource-grid"></div>
+      <div id="pagination-bar" class="pagination hidden">
+        <button id="prev-page-btn" type="button" class="btn btn-secondary">上一页</button>
+        <span id="page-info" class="muted"></span>
+        <button id="next-page-btn" type="button" class="btn btn-secondary">下一页</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="detail-backdrop" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <aside class="drawer">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-badges" id="detail-badges"></div>
+          <h2 id="detail-title">资源详情</h2>
+        </div>
+        <button id="close-drawer-btn" type="button" class="btn btn-secondary" aria-label="关闭详情">关闭</button>
+      </div>
+
+      <div class="drawer-body">
+        <p id="detail-description" class="detail-desc"></p>
+
+        <div class="meta-grid" id="detail-meta"></div>
+
+        <div class="status-actions">
+          <span class="muted">状态流转：</span>
+          <button class="btn btn-xs" data-status-target="active" type="button">设为 active</button>
+          <button class="btn btn-xs" data-status-target="draft" type="button">设为 draft</button>
+          <button class="btn btn-xs" data-status-target="archived" type="button">归档 archived</button>
+        </div>
+
+        <div class="raw-panel">
+          <div class="raw-toolbar">
+            <span class="raw-title">完整原文（只读文本）</span>
+            <div class="raw-actions">
+              <a id="detail-raw-link" class="btn btn-secondary btn-xs" href="#" target="_blank" rel="noopener noreferrer">新窗口打开 Raw</a>
+              <button id="copy-raw-btn" type="button" class="btn btn-primary btn-xs">一键复制原文</button>
+            </div>
+          </div>
+          <pre id="detail-raw-content" class="raw-code"></pre>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

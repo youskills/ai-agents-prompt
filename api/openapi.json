@@ -1,0 +1,478 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AI Skills & Prompts Hub API",
+    "version": "0.1.0-m1",
+    "description": "AI Skills / Prompts / Workflows 资源中心第一里程碑稳定契约。所有普通 JSON 接口统一采用 {code, message, data} Envelope；原文接口 /api/v1/resources/{id}/raw 返回纯文本（text/plain）。供后续第二阶段嵌入 sms-platform 使用。"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080",
+      "description": "本地开发环境"
+    }
+  ],
+  "tags": [
+    { "name": "System", "description": "服务状态与健康检查" },
+    { "name": "Resources", "description": "Skill / Prompt / Workflow 资源查询、原文获取与状态流转" },
+    { "name": "Ingest", "description": "GitHub 指定仓库只读采集与审计记录" }
+  ],
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": ["System"],
+        "summary": "服务健康检查",
+        "responses": {
+          "200": {
+            "description": "服务运行正常",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EnvelopeHealthz" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/resources": {
+      "get": {
+        "tags": ["Resources"],
+        "summary": "获取资源分页列表",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "按标题、描述、标签、仓库或路径模糊搜索" },
+          { "name": "type", "in": "query", "schema": { "$ref": "#/components/schemas/ResourceType" }, "description": "按资源类型过滤" },
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["draft", "active", "archived", "invalid", "all"] }, "description": "按状态过滤，默认或 all 返回全部状态" },
+          { "name": "repo", "in": "query", "schema": { "type": "string" }, "description": "按精确 owner/repo 过滤" },
+          { "name": "tag", "in": "query", "schema": { "type": "string" }, "description": "按单个标签过滤" },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } },
+          { "name": "page_size", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取资源列表成功",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EnvelopeResourceList" }
+              }
+            }
+          },
+          "400": {
+            "description": "查询参数非法（code=40001）",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EnvelopeError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/resources/{id}": {
+      "get": {
+        "tags": ["Resources"],
+        "summary": "获取单条资源完整详情（含原文、来源、License、版本）",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取资源详情成功",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EnvelopeResourceDetail" }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在（code=40401）",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EnvelopeError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/resources/{id}/raw": {
+      "get": {
+        "tags": ["Resources"],
+        "summary": "获取资源纯文本原文（不包装 JSON Envelope）",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "纯文本原文",
+            "content": {
+              "text/plain": {
+                "schema": { "type": "string" }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在（code=40401）",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EnvelopeError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/resources/{id}/status": {
+      "patch": {
+        "tags": ["Resources"],
+        "summary": "更新资源生命周期状态",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["status"],
+                "properties": {
+                  "status": { "$ref": "#/components/schemas/ResourceStatus" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新资源状态成功",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EnvelopeResourceDetail" }
+              }
+            }
+          },
+          "400": {
+            "description": "参数非法（code=40001）",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EnvelopeError" } } }
+          },
+          "404": {
+            "description": "资源不存在（code=40401）",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EnvelopeError" } } }
+          },
+          "409": {
+            "description": "状态流转不合法（code=40901）",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EnvelopeError" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/ingest/github": {
+      "post": {
+        "tags": ["Ingest"],
+        "summary": "触发指定 GitHub 仓库只读采集与识别解析",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["repo"],
+                "properties": {
+                  "repo": { "type": "string", "example": "anthropics/skills", "description": "owner/repo 或 https://github.com/owner/repo" },
+                  "ref": { "type": "string", "example": "main", "description": "可选分支、Tag 或 Commit SHA，留空使用默认分支" },
+                  "default_status": { "type": "string", "enum": ["draft", "active", "archived"], "default": "active" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "采集解析完成",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EnvelopeIngestResult" }
+              }
+            }
+          },
+          "400": {
+            "description": "仓库参数格式无效（code=40001）",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EnvelopeError" } } }
+          },
+          "404": {
+            "description": "GitHub 仓库或分支不存在（code=40401）",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EnvelopeError" } } }
+          },
+          "422": {
+            "description": "未发现可识别的 Skill/Prompt/Workflow 文件（code=42201）",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EnvelopeError" } } }
+          },
+          "502": {
+            "description": "GitHub 上游访问失败或限流（code=50201）",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EnvelopeError" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/ingest/runs": {
+      "get": {
+        "tags": ["Ingest"],
+        "summary": "获取采集任务历史列表",
+        "parameters": [
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取采集记录列表成功",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EnvelopeIngestRunList" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ingest/runs/{id}": {
+      "get": {
+        "tags": ["Ingest"],
+        "summary": "获取单次采集任务审计详情",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取采集记录详情成功",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EnvelopeIngestRunDetail" }
+              }
+            }
+          },
+          "404": {
+            "description": "采集记录不存在（code=40401）",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EnvelopeError" } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ResourceType": {
+        "type": "string",
+        "enum": ["skill", "prompt", "workflow"]
+      },
+      "ResourceStatus": {
+        "type": "string",
+        "enum": ["draft", "active", "archived", "invalid"]
+      },
+      "SourceInfo": {
+        "type": "object",
+        "required": ["provider", "repo", "repo_url", "ref", "resolved_commit", "file_path", "blob_url", "raw_url"],
+        "properties": {
+          "provider": { "type": "string", "example": "github" },
+          "repo": { "type": "string", "example": "owner/repo" },
+          "repo_url": { "type": "string" },
+          "ref": { "type": "string" },
+          "resolved_commit": { "type": "string" },
+          "file_path": { "type": "string" },
+          "blob_url": { "type": "string" },
+          "raw_url": { "type": "string" }
+        }
+      },
+      "LicenseInfo": {
+        "type": "object",
+        "required": ["spdx_id", "name", "source"],
+        "properties": {
+          "spdx_id": { "type": "string", "example": "MIT" },
+          "name": { "type": "string", "example": "MIT License" },
+          "url": { "type": "string" },
+          "source": { "type": "string", "enum": ["frontmatter", "repository", "unknown"] }
+        }
+      },
+      "VersionInfo": {
+        "type": "object",
+        "required": ["ref", "commit_sha", "short_sha", "updated_at"],
+        "properties": {
+          "tag": { "type": "string" },
+          "ref": { "type": "string" },
+          "commit_sha": { "type": "string" },
+          "short_sha": { "type": "string" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ResourceMetadata": {
+        "type": "object",
+        "required": ["detector_rule", "byte_size", "line_count"],
+        "properties": {
+          "detector_rule": { "type": "string" },
+          "frontmatter": { "type": "object", "additionalProperties": { "type": "string" } },
+          "byte_size": { "type": "integer" },
+          "line_count": { "type": "integer" },
+          "parse_error": { "type": "string" }
+        }
+      },
+      "ResourceSummary": {
+        "type": "object",
+        "required": ["id", "slug", "type", "status", "title", "description", "tags", "content_format", "content_sha256", "source", "license", "version", "metadata", "created_at", "updated_at"],
+        "properties": {
+          "id": { "type": "string" },
+          "slug": { "type": "string" },
+          "type": { "$ref": "#/components/schemas/ResourceType" },
+          "status": { "$ref": "#/components/schemas/ResourceStatus" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "content_format": { "type": "string", "enum": ["markdown", "yaml", "json", "text"] },
+          "content_sha256": { "type": "string" },
+          "source": { "$ref": "#/components/schemas/SourceInfo" },
+          "license": { "$ref": "#/components/schemas/LicenseInfo" },
+          "version": { "$ref": "#/components/schemas/VersionInfo" },
+          "metadata": { "$ref": "#/components/schemas/ResourceMetadata" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ResourceDetail": {
+        "allOf": [
+          { "$ref": "#/components/schemas/ResourceSummary" },
+          {
+            "type": "object",
+            "required": ["raw_content"],
+            "properties": {
+              "raw_content": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "ResourceFacets": {
+        "type": "object",
+        "properties": {
+          "total": { "type": "integer" },
+          "skill": { "type": "integer" },
+          "prompt": { "type": "integer" },
+          "workflow": { "type": "integer" }
+        }
+      },
+      "IngestItemResult": {
+        "type": "object",
+        "properties": {
+          "file_path": { "type": "string" },
+          "action": { "type": "string", "enum": ["created", "updated", "unchanged", "skipped", "failed"] },
+          "resource_id": { "type": "string" },
+          "resource_type": { "$ref": "#/components/schemas/ResourceType" },
+          "reason": { "type": "string" }
+        }
+      },
+      "IngestRun": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "provider": { "type": "string" },
+          "repo": { "type": "string" },
+          "requested_ref": { "type": "string" },
+          "resolved_ref": { "type": "string" },
+          "resolved_commit": { "type": "string" },
+          "status": { "type": "string", "enum": ["pending", "running", "succeeded", "partial_failed", "failed"] },
+          "scanned_files": { "type": "integer" },
+          "matched_files": { "type": "integer" },
+          "created_count": { "type": "integer" },
+          "updated_count": { "type": "integer" },
+          "unchanged_count": { "type": "integer" },
+          "skipped_count": { "type": "integer" },
+          "failed_count": { "type": "integer" },
+          "error_message": { "type": "string" },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/IngestItemResult" } },
+          "started_at": { "type": "string", "format": "date-time" },
+          "finished_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "EnvelopeError": {
+        "type": "object",
+        "required": ["code", "message", "data"],
+        "properties": {
+          "code": { "type": "integer", "example": 40001 },
+          "message": { "type": "string" },
+          "data": { "nullable": true, "example": null }
+        }
+      },
+      "EnvelopeHealthz": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "example": 200 },
+          "message": { "type": "string" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": { "type": "string" },
+              "service": { "type": "string" },
+              "version": { "type": "string" }
+            }
+          }
+        }
+      },
+      "EnvelopeResourceList": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "example": 200 },
+          "message": { "type": "string" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "items": { "type": "array", "items": { "$ref": "#/components/schemas/ResourceSummary" } },
+              "total": { "type": "integer" },
+              "page": { "type": "integer" },
+              "page_size": { "type": "integer" },
+              "total_pages": { "type": "integer" },
+              "facets": { "$ref": "#/components/schemas/ResourceFacets" }
+            }
+          }
+        }
+      },
+      "EnvelopeResourceDetail": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "example": 200 },
+          "message": { "type": "string" },
+          "data": { "$ref": "#/components/schemas/ResourceDetail" }
+        }
+      },
+      "EnvelopeIngestResult": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "example": 200 },
+          "message": { "type": "string" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "run": { "$ref": "#/components/schemas/IngestRun" },
+              "resources": { "type": "array", "items": { "$ref": "#/components/schemas/ResourceSummary" } }
+            }
+          }
+        }
+      },
+      "EnvelopeIngestRunList": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "example": 200 },
+          "message": { "type": "string" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "items": { "type": "array", "items": { "$ref": "#/components/schemas/IngestRun" } },
+              "total": { "type": "integer" }
+            }
+          }
+        }
+      },
+      "EnvelopeIngestRunDetail": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "example": 200 },
+          "message": { "type": "string" },
+          "data": { "$ref": "#/components/schemas/IngestRun" }
+        }
+      }
+    }
+  }
+}

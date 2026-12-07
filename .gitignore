@@ -1,0 +1,7 @@
+# 运行期数据与本地环境配置
+/data/*.json
+/data/*.json.tmp
+.env
+*.log
+/bin/
+/hub-server
