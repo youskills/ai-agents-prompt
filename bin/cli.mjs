@@ -2,8 +2,8 @@
 /**
  * AI Skills & Prompts Hub 一键导入 CLI（零第三方依赖）
  * 用法：
- *   npx github:jiaozhenwu/ai-agents-prompt list
- *   npx github:jiaozhenwu/ai-agents-prompt add <slug> [--target agents|claude|cursor|codex]
+ *   npx github:youskills/ai-agents-prompt list
+ *   npx github:youskills/ai-agents-prompt add <slug> [--target agents|claude|cursor|codex]
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -26,8 +26,8 @@ function printHelp() {
 AI Skills & Prompts Hub CLI
 
 用法:
-  npx github:jiaozhenwu/ai-agents-prompt list
-  npx github:jiaozhenwu/ai-agents-prompt add <slug> [--target agents|claude|cursor|codex] [--force]
+  npx github:youskills/ai-agents-prompt list
+  npx github:youskills/ai-agents-prompt add <slug> [--target agents|claude|cursor|codex] [--force]
 
 参数:
   --target  安装目标目录（默认 agents -> .agents/）
@@ -76,7 +76,7 @@ function main() {
       console.log(`  [${item.type.padEnd(8)}] ${item.slug.padEnd(36)} ${item.title}`)
     }
     console.log('\n一键导入示例:')
-    console.log(`  npx github:jiaozhenwu/ai-agents-prompt add ${items[0].slug}\n`)
+    console.log(`  npx github:youskills/ai-agents-prompt add ${items[0].slug}\n`)
     return
   }
 

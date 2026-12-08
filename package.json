@@ -1,7 +1,7 @@
 {
   "name": "ai-agents-prompt",
   "version": "1.0.0",
-  "description": "AI Skills, Prompts & Workflows one-click installer CLI (npx github:jiaozhenwu/ai-agents-prompt add <slug>)",
+  "description": "AI Skills, Prompts & Workflows one-click installer CLI (npx github:youskills/ai-agents-prompt add <slug>)",
   "type": "module",
   "bin": {
     "ai-agents-prompt": "./bin/cli.mjs"

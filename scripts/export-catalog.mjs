@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 将已验证且生效中(active)的 hub.json 资源导出为标准 GitHub catalog/ 目录结构与 catalog/index.json，
- * 供 `npx github:jiaozhenwu/ai-agents-prompt add <slug>` 直接一键导入。
+ * 供 `npx github:youskills/ai-agents-prompt add <slug>` 直接一键导入。
  */
 import fs from 'node:fs'
 import path from 'node:path'
