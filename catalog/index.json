@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-08T10:22:22.155Z",
-  "count": 6,
+  "generated_at": "2026-12-08T10:45:26.044Z",
+  "count": 7,
   "items": [
     {
       "id": "res_3765d7bdef10",
@@ -79,6 +79,19 @@
       "source_path": "skills/pdf/SKILL.md",
       "license": "Complete terms in LICENSE.txt",
       "updated_at": "2026-12-08T09:17:27Z"
+    },
+    {
+      "id": "res_8575bd24e81b",
+      "slug": "web-artifacts-builder",
+      "type": "skill",
+      "title": "web-artifacts-builder · 复杂前端产物构建",
+      "description": "用 React、TypeScript、Tailwind 与 shadcn/ui 搭建多组件 Claude 网页产物，并打包成可分享的单文件 HTML，适合需要状态、路由或组件库的复杂界面。",
+      "verified": true,
+      "file": "skills/web-artifacts-builder/SKILL.md",
+      "source_repo": "anthropics/skills",
+      "source_path": "skills/web-artifacts-builder/SKILL.md",
+      "license": "Complete terms in LICENSE.txt",
+      "updated_at": "2026-12-08T10:45:05Z"
     }
   ]
 }
