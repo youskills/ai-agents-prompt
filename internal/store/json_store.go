@@ -91,10 +91,33 @@ func (s *JSONStore) UpsertResource(res domain.Resource) (string, domain.Resource
 		return "created", res, nil
 	}
 
-	// 保留首次创建时间；若人工已归档资源，重复采集不自动覆盖其归档状态。
+	// 保留首次创建时间；若人工已归档或已验证策展，重复采集不覆盖人工策展元数据。
 	res.CreatedAt = existing.CreatedAt
 	if existing.Status == domain.StatusArchived {
 		res.Status = domain.StatusArchived
+	}
+	if existing.Verified {
+		res.Verified = existing.Verified
+		res.VerificationNote = existing.VerificationNote
+		res.CoverImage = existing.CoverImage
+		res.GalleryImages = existing.GalleryImages
+		res.Cases = existing.Cases
+		if strings.TrimSpace(existing.Title) != "" {
+			res.Title = existing.Title
+		}
+		if strings.TrimSpace(existing.Description) != "" {
+			res.Description = existing.Description
+		}
+	} else {
+		if res.CoverImage == "" {
+			res.CoverImage = existing.CoverImage
+		}
+		if len(res.GalleryImages) == 0 {
+			res.GalleryImages = existing.GalleryImages
+		}
+		if len(res.Cases) == 0 {
+			res.Cases = existing.Cases
+		}
 	}
 
 	if existing.ContentSHA256 == res.ContentSHA256 &&
@@ -143,6 +166,73 @@ func (s *JSONStore) UpdateResourceStatus(id string, target domain.ResourceStatus
 
 	prev := res
 	res.Status = target
+	res.UpdatedAt = now.UTC().Format(time.RFC3339)
+	s.state.Resources[id] = res
+	if err := s.saveLocked(); err != nil {
+		s.state.Resources[id] = prev
+		return domain.Resource{}, err
+	}
+	return res, nil
+}
+
+// ResourceCurationPatch 定义人工验证与中文策展更新字段。
+type ResourceCurationPatch struct {
+	Title            *string
+	Description      *string
+	Tags             *[]string
+	Type             *domain.ResourceType
+	Status           *domain.ResourceStatus
+	Verified         *bool
+	VerificationNote *string
+	CoverImage       *string
+	GalleryImages    *[]string
+	Cases            *[]domain.ResourceCase
+}
+
+// UpdateResourceCuration 更新资源的中文标题/介绍、验证状态及封面/详情效果图。
+func (s *JSONStore) UpdateResourceCuration(id string, patch ResourceCurationPatch, now time.Time) (domain.Resource, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	res, ok := s.state.Resources[id]
+	if !ok {
+		return domain.Resource{}, ErrNotFound
+	}
+	prev := res
+
+	if patch.Title != nil {
+		if t := strings.TrimSpace(*patch.Title); t != "" {
+			res.Title = t
+		}
+	}
+	if patch.Description != nil {
+		res.Description = strings.TrimSpace(*patch.Description)
+	}
+	if patch.Tags != nil {
+		res.Tags = append([]string(nil), (*patch.Tags)...)
+	}
+	if patch.Type != nil && patch.Type.IsValid() {
+		res.Type = *patch.Type
+	}
+	if patch.Status != nil && patch.Status.IsValid() {
+		res.Status = *patch.Status
+	}
+	if patch.Verified != nil {
+		res.Verified = *patch.Verified
+	}
+	if patch.VerificationNote != nil {
+		res.VerificationNote = strings.TrimSpace(*patch.VerificationNote)
+	}
+	if patch.CoverImage != nil {
+		res.CoverImage = strings.TrimSpace(*patch.CoverImage)
+	}
+	if patch.GalleryImages != nil {
+		res.GalleryImages = append([]string(nil), (*patch.GalleryImages)...)
+	}
+	if patch.Cases != nil {
+		res.Cases = append([]domain.ResourceCase(nil), (*patch.Cases)...)
+	}
+
 	res.UpdatedAt = now.UTC().Format(time.RFC3339)
 	s.state.Resources[id] = res
 	if err := s.saveLocked(); err != nil {

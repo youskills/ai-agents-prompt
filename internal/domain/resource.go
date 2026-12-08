@@ -126,43 +126,66 @@ type ResourceMetadata struct {
 	ParseError   string            `json:"parse_error,omitempty"`
 }
 
+// ResourceCase 表示基于同一 Skill/Prompt 在不同模型或变量下跑出的实测案例与预览。
+type ResourceCase struct {
+	ID             string `json:"id"`
+	Title          string `json:"title"`
+	Model          string `json:"model"`
+	Summary        string `json:"summary,omitempty"`
+	Variables      string `json:"variables,omitempty"`
+	ThumbURL       string `json:"thumb_url,omitempty"`
+	DesktopShotURL string `json:"desktop_shot_url,omitempty"`
+	MobileShotURL  string `json:"mobile_shot_url,omitempty"`
+	DemoURL        string `json:"demo_url,omitempty"`
+}
+
 // Resource 是 AI Skills & Prompts Hub 的核心领域实体。
 type Resource struct {
-	ID            string           `json:"id"`
-	Slug          string           `json:"slug"`
-	Type          ResourceType     `json:"type"`
-	Status        ResourceStatus   `json:"status"`
-	Title         string           `json:"title"`
-	Description   string           `json:"description"`
-	Tags          []string         `json:"tags"`
-	RawContent    string           `json:"raw_content"`
-	ContentFormat ContentFormat    `json:"content_format"`
-	ContentSHA256 string           `json:"content_sha256"`
-	Source        SourceInfo       `json:"source"`
-	License       LicenseInfo      `json:"license"`
-	Version       VersionInfo      `json:"version"`
-	Metadata      ResourceMetadata `json:"metadata"`
-	CreatedAt     string           `json:"created_at"`
-	UpdatedAt     string           `json:"updated_at"`
+	ID               string           `json:"id"`
+	Slug             string           `json:"slug"`
+	Type             ResourceType     `json:"type"`
+	Status           ResourceStatus   `json:"status"`
+	Verified         bool             `json:"verified,omitempty"`
+	VerificationNote string           `json:"verification_note,omitempty"`
+	CoverImage       string           `json:"cover_image,omitempty"`
+	GalleryImages    []string         `json:"gallery_images,omitempty"`
+	Cases            []ResourceCase   `json:"cases,omitempty"`
+	Title            string           `json:"title"`
+	Description      string           `json:"description"`
+	Tags             []string         `json:"tags"`
+	RawContent       string           `json:"raw_content"`
+	ContentFormat    ContentFormat    `json:"content_format"`
+	ContentSHA256    string           `json:"content_sha256"`
+	Source           SourceInfo       `json:"source"`
+	License          LicenseInfo      `json:"license"`
+	Version          VersionInfo      `json:"version"`
+	Metadata         ResourceMetadata `json:"metadata"`
+	CreatedAt        string           `json:"created_at"`
+	UpdatedAt        string           `json:"updated_at"`
 }
 
 // ResourceSummary 是用于列表页展示的精简视图，避免列表响应携带过大的完整原文。
 type ResourceSummary struct {
-	ID            string           `json:"id"`
-	Slug          string           `json:"slug"`
-	Type          ResourceType     `json:"type"`
-	Status        ResourceStatus   `json:"status"`
-	Title         string           `json:"title"`
-	Description   string           `json:"description"`
-	Tags          []string         `json:"tags"`
-	ContentFormat ContentFormat    `json:"content_format"`
-	ContentSHA256 string           `json:"content_sha256"`
-	Source        SourceInfo       `json:"source"`
-	License       LicenseInfo      `json:"license"`
-	Version       VersionInfo      `json:"version"`
-	Metadata      ResourceMetadata `json:"metadata"`
-	CreatedAt     string           `json:"created_at"`
-	UpdatedAt     string           `json:"updated_at"`
+	ID               string           `json:"id"`
+	Slug             string           `json:"slug"`
+	Type             ResourceType     `json:"type"`
+	Status           ResourceStatus   `json:"status"`
+	Verified         bool             `json:"verified,omitempty"`
+	VerificationNote string           `json:"verification_note,omitempty"`
+	CoverImage       string           `json:"cover_image,omitempty"`
+	GalleryImages    []string         `json:"gallery_images,omitempty"`
+	Cases            []ResourceCase   `json:"cases,omitempty"`
+	Title            string           `json:"title"`
+	Description      string           `json:"description"`
+	Tags             []string         `json:"tags"`
+	ContentFormat    ContentFormat    `json:"content_format"`
+	ContentSHA256    string           `json:"content_sha256"`
+	Source           SourceInfo       `json:"source"`
+	License          LicenseInfo      `json:"license"`
+	Version          VersionInfo      `json:"version"`
+	Metadata         ResourceMetadata `json:"metadata"`
+	CreatedAt        string           `json:"created_at"`
+	UpdatedAt        string           `json:"updated_at"`
 }
 
 // ToSummary 将完整资源投影为列表摘要视图。
@@ -172,21 +195,26 @@ func (r Resource) ToSummary() ResourceSummary {
 		tags = []string{}
 	}
 	return ResourceSummary{
-		ID:            r.ID,
-		Slug:          r.Slug,
-		Type:          r.Type,
-		Status:        r.Status,
-		Title:         r.Title,
-		Description:   r.Description,
-		Tags:          tags,
-		ContentFormat: r.ContentFormat,
-		ContentSHA256: r.ContentSHA256,
-		Source:        r.Source,
-		License:       r.License,
-		Version:       r.Version,
-		Metadata:      r.Metadata,
-		CreatedAt:     r.CreatedAt,
-		UpdatedAt:     r.UpdatedAt,
+		ID:               r.ID,
+		Slug:             r.Slug,
+		Type:             r.Type,
+		Status:           r.Status,
+		Verified:         r.Verified,
+		VerificationNote: r.VerificationNote,
+		CoverImage:       r.CoverImage,
+		GalleryImages:    r.GalleryImages,
+		Cases:            r.Cases,
+		Title:            r.Title,
+		Description:      r.Description,
+		Tags:             tags,
+		ContentFormat:    r.ContentFormat,
+		ContentSHA256:    r.ContentSHA256,
+		Source:           r.Source,
+		License:          r.License,
+		Version:          r.Version,
+		Metadata:         r.Metadata,
+		CreatedAt:        r.CreatedAt,
+		UpdatedAt:        r.UpdatedAt,
 	}
 }
 

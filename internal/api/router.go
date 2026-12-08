@@ -53,6 +53,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/v1/resources/{id}", s.handleGetResource)
 	mux.HandleFunc("GET /api/v1/resources/{id}/raw", s.handleGetResourceRaw)
 	mux.HandleFunc("PATCH /api/v1/resources/{id}/status", s.handleUpdateResourceStatus)
+	mux.HandleFunc("PATCH /api/v1/resources/{id}/curation", s.handleUpdateResourceCuration)
 	mux.HandleFunc("POST /api/v1/ingest/github", s.handleIngestGitHub)
 	mux.HandleFunc("GET /api/v1/ingest/runs", s.handleListIngestRuns)
 	mux.HandleFunc("GET /api/v1/ingest/runs/{id}", s.handleGetIngestRun)
@@ -190,10 +191,63 @@ func (s *Server) handleUpdateResourceStatus(w http.ResponseWriter, r *http.Reque
 	writeJSONSuccess(w, http.StatusOK, "更新资源状态成功", updated)
 }
 
+func (s *Server) handleUpdateResourceCuration(w http.ResponseWriter, r *http.Request) {
+	id := strings.TrimSpace(r.PathValue("id"))
+	if id == "" {
+		writeJSONError(w, r, newBadRequestError("资源 ID 不能为空", nil))
+		return
+	}
+
+	var body struct {
+		Title            *string                `json:"title"`
+		Description      *string                `json:"description"`
+		Tags             *[]string              `json:"tags"`
+		Type             *domain.ResourceType   `json:"type"`
+		Status           *domain.ResourceStatus `json:"status"`
+		Verified         *bool                  `json:"verified"`
+		VerificationNote *string                `json:"verification_note"`
+		CoverImage       *string                `json:"cover_image"`
+		GalleryImages    *[]string              `json:"gallery_images"`
+		Cases            *[]domain.ResourceCase `json:"cases"`
+	}
+	if err := decodeJSONBody(r, &body); err != nil {
+		writeJSONError(w, r, newBadRequestError("请求体必须是合法的 JSON", err))
+		return
+	}
+	if body.Type != nil && !body.Type.IsValid() {
+		writeJSONError(w, r, newBadRequestError("type 仅支持 skill、prompt 或 workflow", nil))
+		return
+	}
+	if body.Status != nil && !body.Status.IsValid() {
+		writeJSONError(w, r, newBadRequestError("status 仅支持 draft、active、archived 或 invalid", nil))
+		return
+	}
+
+	updated, err := s.store.UpdateResourceCuration(id, store.ResourceCurationPatch{
+		Title:            body.Title,
+		Description:      body.Description,
+		Tags:             body.Tags,
+		Type:             body.Type,
+		Status:           body.Status,
+		Verified:         body.Verified,
+		VerificationNote: body.VerificationNote,
+		CoverImage:       body.CoverImage,
+		GalleryImages:    body.GalleryImages,
+		Cases:            body.Cases,
+	}, time.Now())
+	if err != nil {
+		writeJSONError(w, r, err)
+		return
+	}
+	writeJSONSuccess(w, http.StatusOK, "更新资源策展信息成功", updated)
+}
+
 func (s *Server) handleIngestGitHub(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Repo          string `json:"repo"`
 		Ref           string `json:"ref"`
+		FilePath      string `json:"file_path"`
+		Limit         int    `json:"limit"`
 		DefaultStatus string `json:"default_status"`
 	}
 	if err := decodeJSONBody(r, &body); err != nil {
@@ -204,6 +258,8 @@ func (s *Server) handleIngestGitHub(w http.ResponseWriter, r *http.Request) {
 	result, err := s.ingestService.IngestGitHubRepo(r.Context(), ingest.GitHubIngestRequest{
 		Repo:          body.Repo,
 		Ref:           body.Ref,
+		FilePath:      body.FilePath,
+		Limit:         body.Limit,
 		DefaultStatus: domain.ResourceStatus(strings.TrimSpace(body.DefaultStatus)),
 	})
 	if err != nil {

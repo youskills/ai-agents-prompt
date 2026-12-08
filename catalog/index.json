@@ -1,0 +1,84 @@
+{
+  "generated_at": "2026-12-08T10:22:22.155Z",
+  "count": 6,
+  "items": [
+    {
+      "id": "res_3765d7bdef10",
+      "slug": "agent-safety-governance",
+      "type": "prompt",
+      "title": "Agent Safety · 智能体安全治理规范",
+      "description": "指导在工具调用与多智能体编排中落实失败关闭、最小权限、可配置策略与不可变审计，适用于各类 Agent 框架的安全落地。",
+      "verified": true,
+      "file": "prompts/agent-safety-governance.md",
+      "source_repo": "github/awesome-copilot",
+      "source_path": "instructions/agent-safety.instructions.md",
+      "license": "MIT",
+      "updated_at": "2026-12-08T05:43:46Z"
+    },
+    {
+      "id": "res_69ae3c873060",
+      "slug": "ai-prompt-engineering-safety-best-practices",
+      "type": "prompt",
+      "title": "Prompt Engineering Safety · 提示词安全实践",
+      "description": "面向 Copilot 与 LLM 的提示工程规范，覆盖清晰约束、模式选择、安全与偏见缓解，适合编写和审查开发者提示。",
+      "verified": true,
+      "file": "prompts/ai-prompt-engineering-safety-best-practices.md",
+      "source_repo": "github/awesome-copilot",
+      "source_path": "instructions/ai-prompt-engineering-safety-best-practices.instructions.md",
+      "license": "MIT",
+      "updated_at": "2026-12-08T05:42:47Z"
+    },
+    {
+      "id": "res_4ef20787c900",
+      "slug": "daily-issues-report",
+      "type": "workflow",
+      "title": "Daily Issues Report · 工作日议题日报",
+      "description": "在工作日定时汇总近24小时新开、已关闭及需关注的陈旧议题，并以带固定前缀和标签的 GitHub Issue 发给团队。",
+      "verified": true,
+      "file": "workflows/daily-issues-report.md",
+      "source_repo": "github/awesome-copilot",
+      "source_path": "workflows/daily-issues-report.md",
+      "license": "MIT",
+      "updated_at": "2026-12-08T05:44:36Z"
+    },
+    {
+      "id": "res_a5f6b79b4dc6",
+      "slug": "frontend-design",
+      "type": "skill",
+      "title": "frontend-design · 去模板化界面设计",
+      "description": "为新建或改版界面提供有立场的视觉方向，先锚定题材，再决定配色、字体与版式，避开奶油底、通用卡片和默认动效。适合落地页、产品页与仪表盘。",
+      "verified": true,
+      "file": "skills/frontend-design/SKILL.md",
+      "source_repo": "anthropics/skills",
+      "source_path": "skills/frontend-design/SKILL.md",
+      "license": "Complete terms in LICENSE.txt",
+      "updated_at": "2026-12-08T09:17:27Z"
+    },
+    {
+      "id": "res_a6ae33ba5a36",
+      "slug": "mcp-builder",
+      "type": "skill",
+      "title": "mcp-builder · MCP服务器开发指南",
+      "description": "指导用 TypeScript 或 Python 构建高质量 MCP 服务器，让大模型通过清晰、可分页的工具接入外部 API，适合新建集成或封装既有服务。",
+      "verified": true,
+      "file": "skills/mcp-builder/SKILL.md",
+      "source_repo": "anthropics/skills",
+      "source_path": "skills/mcp-builder/SKILL.md",
+      "license": "Complete terms in LICENSE.txt",
+      "updated_at": "2026-12-08T09:17:27Z"
+    },
+    {
+      "id": "res_0e85c1484c2e",
+      "slug": "pdf",
+      "type": "skill",
+      "title": "pdf · PDF读写合并与生成",
+      "description": "覆盖读取提取、合并拆分、旋转加密、表单填写与扫描件 OCR。适合用 pypdf、pdfplumber、reportlab 或 qpdf 处理 PDF。",
+      "verified": true,
+      "file": "skills/pdf/SKILL.md",
+      "source_repo": "anthropics/skills",
+      "source_path": "skills/pdf/SKILL.md",
+      "license": "Complete terms in LICENSE.txt",
+      "updated_at": "2026-12-08T09:17:27Z"
+    }
+  ]
+}

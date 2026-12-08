@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/jiaozhenwu/ai-agents-prompt/internal/domain"
@@ -19,6 +20,8 @@ var ErrNoMatchingResources = errors.New("仓库中未发现符合规范的 Skill
 type GitHubIngestRequest struct {
 	Repo          string
 	Ref           string
+	FilePath      string
+	Limit         int
 	DefaultStatus domain.ResourceStatus
 }
 
@@ -88,8 +91,51 @@ func (s *Service) IngestGitHubRepo(ctx context.Context, req GitHubIngestRequest)
 	}
 	run.ScannedFiles = len(entries)
 
+	targetFilePath := strings.TrimPrefix(strings.TrimSpace(req.FilePath), "/")
+	maxCount := maxCandidateFiles
+	if req.Limit > 0 && req.Limit < maxCount {
+		maxCount = req.Limit
+	}
+
 	candidates := make([]CandidateMatch, 0)
 	for _, entry := range entries {
+		if targetFilePath != "" {
+			if entry.Path != targetFilePath {
+				run.SkippedCount++
+				continue
+			}
+			cand, matched := ClassifyCandidatePath(entry.Path)
+			if !matched {
+				// 指定单篇路径时允许显式采集任意安全文本文件，默认归类为 prompt 以便人工复核。
+				if !isSafeRepoPath(entry.Path) {
+					run.FailedCount++
+					run.Items = append(run.Items, domain.IngestItemResult{
+						FilePath: entry.Path,
+						Action:   "failed",
+						Reason:   "文件路径不安全，已跳过",
+					})
+					continue
+				}
+				cand = CandidateMatch{
+					Path:         entry.Path,
+					HintType:     domain.ResourceTypePrompt,
+					DetectorRule: "explicit:file_path",
+				}
+			}
+			if entry.Size > maxRawFileBytes {
+				run.FailedCount++
+				run.Items = append(run.Items, domain.IngestItemResult{
+					FilePath:     entry.Path,
+					Action:       "failed",
+					ResourceType: cand.HintType,
+					Reason:       fmt.Sprintf("文件体积超过 %d 字节上限", maxRawFileBytes),
+				})
+				continue
+			}
+			candidates = append(candidates, cand)
+			break
+		}
+
 		cand, matched := ClassifyCandidatePath(entry.Path)
 		if !matched {
 			run.SkippedCount++
@@ -106,7 +152,7 @@ func (s *Service) IngestGitHubRepo(ctx context.Context, req GitHubIngestRequest)
 			continue
 		}
 		candidates = append(candidates, cand)
-		if len(candidates) >= maxCandidateFiles {
+		if len(candidates) >= maxCount {
 			break
 		}
 	}
