@@ -14,6 +14,12 @@ const { values } = parseArgs({ options: {
 } })
 const focuses = ['layout', 'typography', 'interaction', 'accessibility', 'responsive', 'visual-design', 'design-system']
 
+// 仅为点名重做的议题日报保留 Workflow 类型，其他精选仍限于 Skill 与 Prompt。
+function acceptsSource(source) {
+  return ['skill', 'prompt'].includes(source.type) || (source.type === 'workflow' &&
+    source.repo === 'github/awesome-copilot' && source.file === 'workflows/daily-issues-report.md')
+}
+
 // 请求 Hub 并解析业务状态，保留上游给出的失败原因。
 async function hubRequest(route, method = 'GET', payload) {
   const response = await fetch(new URL(route, values.hub), { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
@@ -29,7 +35,7 @@ function readCase(directory) {
   for (const key of ['repo', 'file', 'title', 'description', 'case_title', 'model', 'interaction', 'variables', 'verification_note']) {
     if (typeof info[key] !== 'string' || !info[key].trim()) throw new Error(`案例缺少字段 ${key}`)
   }
-  if (!focuses.includes(info.focus) || !['skill', 'prompt'].includes(info.type) || !/^[a-f0-9]{40}$/.test(info.ref)) throw new Error('需要 Web UI/UX 方向的 Skill 或 Prompt，以及精确来源提交')
+  if (!focuses.includes(info.focus) || !acceptsSource(info) || !/^[a-f0-9]{40}$/.test(info.ref)) throw new Error('需要符合 Web UI/UX 精选规则的来源及精确提交')
   const hashes = JSON.parse(read('capture.json'))
   const assets = new Map()
   for (const name of ['index.html', 'desktop.png', 'mobile.png']) {
@@ -86,7 +92,7 @@ async function main() {
     const result = await hubRequest('/api/v1/ingest/github', 'POST', { repo: source.repo, ref: source.ref || 'main', file_path: source.file, limit: 1, default_status: item?.status || 'draft' })
     item = result.resources?.some(resource => resource.id === resourceID) ? await hubRequest(route) : null
   }
-  if (!item || item.id !== resourceID || !['skill', 'prompt'].includes(source.type || item.type)) throw new Error('未取得指定的 Skill 或 Prompt')
+  if (!item || item.id !== resourceID || !acceptsSource({ ...source, type: source.type || item.type })) throw new Error('未取得指定的精选资源')
   if (showcase && item.source.resolved_commit !== source.ref) throw new Error('采集版本与实测版本不一致')
   if (values.publish) item = await publish(item, showcase)
   else if (!showcase) {

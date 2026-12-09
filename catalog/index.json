@@ -1,33 +1,7 @@
 {
-  "generated_at": "2026-12-09T07:32:20Z",
-  "count": 8,
+  "generated_at": "2026-12-09T07:52:40Z",
+  "count": 2,
   "items": [
-    {
-      "id": "res_3765d7bdef10",
-      "slug": "agent-safety-governance",
-      "type": "prompt",
-      "title": "Agent Safety · 智能体安全治理规范",
-      "description": "指导在工具调用与多智能体编排中落实失败关闭、最小权限、可配置策略与不可变审计，适用于各类 Agent 框架的安全落地。",
-      "verified": true,
-      "file": "prompts/agent-safety-governance.md",
-      "source_repo": "github/awesome-copilot",
-      "source_path": "instructions/agent-safety.instructions.md",
-      "license": "MIT",
-      "updated_at": "2026-12-08T05:43:46Z"
-    },
-    {
-      "id": "res_69ae3c873060",
-      "slug": "ai-prompt-engineering-safety-best-practices",
-      "type": "prompt",
-      "title": "Prompt Engineering Safety · 提示词安全实践",
-      "description": "面向 Copilot 与 LLM 的提示工程规范，覆盖清晰约束、模式选择、安全与偏见缓解，适合编写和审查开发者提示。",
-      "verified": true,
-      "file": "prompts/ai-prompt-engineering-safety-best-practices.md",
-      "source_repo": "github/awesome-copilot",
-      "source_path": "instructions/ai-prompt-engineering-safety-best-practices.instructions.md",
-      "license": "MIT",
-      "updated_at": "2026-12-08T05:42:47Z"
-    },
     {
       "id": "res_b4ce65f9ecf6",
       "slug": "better-typography",
@@ -48,65 +22,16 @@
       "slug": "daily-issues-report",
       "type": "workflow",
       "title": "Daily Issues Report · 工作日议题日报",
-      "description": "在工作日定时汇总近24小时新开、已关闭及需关注的陈旧议题，并以带固定前缀和标签的 GitHub Issue 发给团队。",
+      "description": "以 VS Code 公开议题快照演示工作日日报：按新增、关闭、待跟进筛选，展开明细并生成带前缀和标签的 GitHub Issue 草稿。",
       "verified": true,
       "file": "workflows/daily-issues-report.md",
       "source_repo": "github/awesome-copilot",
       "source_path": "workflows/daily-issues-report.md",
       "license": "MIT",
-      "updated_at": "2026-12-08T05:44:36Z"
-    },
-    {
-      "id": "res_a5f6b79b4dc6",
-      "slug": "frontend-design",
-      "type": "skill",
-      "title": "frontend-design · 去模板化界面设计",
-      "description": "为新建或改版界面提供有立场的视觉方向，先锚定题材，再决定配色、字体与版式，避开奶油底、通用卡片和默认动效。适合落地页、产品页与仪表盘。",
-      "verified": true,
-      "file": "skills/frontend-design/SKILL.md",
-      "source_repo": "anthropics/skills",
-      "source_path": "skills/frontend-design/SKILL.md",
-      "license": "Complete terms in LICENSE.txt",
-      "updated_at": "2026-12-08T09:17:27Z"
-    },
-    {
-      "id": "res_a6ae33ba5a36",
-      "slug": "mcp-builder",
-      "type": "skill",
-      "title": "mcp-builder · MCP服务器开发指南",
-      "description": "指导用 TypeScript 或 Python 构建高质量 MCP 服务器，让大模型通过清晰、可分页的工具接入外部 API，适合新建集成或封装既有服务。",
-      "verified": true,
-      "file": "skills/mcp-builder/SKILL.md",
-      "source_repo": "anthropics/skills",
-      "source_path": "skills/mcp-builder/SKILL.md",
-      "license": "Complete terms in LICENSE.txt",
-      "updated_at": "2026-12-08T09:17:27Z"
-    },
-    {
-      "id": "res_0e85c1484c2e",
-      "slug": "pdf",
-      "type": "skill",
-      "title": "pdf · PDF读写合并与生成",
-      "description": "覆盖读取提取、合并拆分、旋转加密、表单填写与扫描件 OCR。适合用 pypdf、pdfplumber、reportlab 或 qpdf 处理 PDF。",
-      "verified": true,
-      "file": "skills/pdf/SKILL.md",
-      "source_repo": "anthropics/skills",
-      "source_path": "skills/pdf/SKILL.md",
-      "license": "Complete terms in LICENSE.txt",
-      "updated_at": "2026-12-08T09:17:27Z"
-    },
-    {
-      "id": "res_8575bd24e81b",
-      "slug": "web-artifacts-builder",
-      "type": "skill",
-      "title": "web-artifacts-builder · 复杂前端产物构建",
-      "description": "用 React、TypeScript、Tailwind 与 shadcn/ui 搭建多组件 Claude 网页产物，并打包成可分享的单文件 HTML，适合需要状态、路由或组件库的复杂界面。",
-      "verified": true,
-      "file": "skills/web-artifacts-builder/SKILL.md",
-      "source_repo": "anthropics/skills",
-      "source_path": "skills/web-artifacts-builder/SKILL.md",
-      "license": "Complete terms in LICENSE.txt",
-      "updated_at": "2026-12-08T10:45:05Z"
+      "updated_at": "2026-12-09T07:52:40Z",
+      "source_commit": "a79765242d31b158ce279f11a88f7eb155a52aea",
+      "content_sha256": "39682f8217a86fc24d59ad1dc336720b7020039019d21cf93e099d7cdbd444d2",
+      "license_notice": "MIT License\n\nCopyright GitHub, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
     }
   ]
 }

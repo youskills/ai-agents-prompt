@@ -1,0 +1,15 @@
+{
+  "repo": "github/awesome-copilot",
+  "ref": "a79765242d31b158ce279f11a88f7eb155a52aea",
+  "file": "workflows/daily-issues-report.md",
+  "type": "workflow",
+  "focus": "interaction",
+  "title": "Daily Issues Report · 工作日议题日报",
+  "description": "以 VS Code 公开议题快照演示工作日日报：按新增、关闭、待跟进筛选，展开明细并生成带前缀和标签的 GitHub Issue 草稿。",
+  "tags": ["github-issues", "workflow", "dashboard"],
+  "case_title": "Issue Desk · 从议题队列到工作日日报",
+  "model": "Codex CLI",
+  "interaction": "筛选三类议题、展开查看原始标题与时间，选择是否纳入待跟进项，生成 Markdown 日报草稿。",
+  "variables": "8 条 VS Code 公开样本，24 小时窗口；本案例用 30 天未更新作为待跟进阈值。",
+  "verification_note": "桌面及手机 Chromium 已验证三类筛选、键盘展开、草稿内容、标题前缀和标签；未触发 GitHub 定时任务。"
+}

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Issue Desk · 工作日议题日报</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#192a2b;--paper:#f6f5f0;--line:#d2d7cc;--pine:#12463b;--mint:#c4ef81;--open:#8ebf58;--closed:#76aca1;--stale:#ebb26b} body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'Microsoft YaHei UI',system-ui,sans-serif} main,header>div{max-width:1320px;margin:auto;padding-inline:clamp(16px,4vw,60px)} header{background:#172b28;color:#fcfff6} header>div,.row,.stat,.meta{display:flex;align-items:center;justify-content:space-between;gap:12px} header>div{min-height:62px} .logo{font:700 24px/1 Georgia,serif;letter-spacing:-.04em}.mark{display:inline-block;vertical-align:-2px;margin-right:10px;width:23px;height:19px;transform:skew(-15deg);background:repeating-linear-gradient(90deg,var(--mint) 0 4px,transparent 4px 8px)} small,.mono,time,.count{font:500 13px/1.45 ui-monospace,monospace;font-variant-numeric:tabular-nums} main{padding-block:clamp(16px,2.5vw,38px)} h1,h2,h3,p{margin:0} button{font:inherit;cursor:pointer} button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #cc6a19;outline-offset:3px}
+.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(230px,.75fr);gap:24px;background:var(--pine);color:white;padding:clamp(24px,3.6vw,54px);border-radius:14px;align-items:center}.kicker{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.12em;color:#d4e8c9}.hero h1{font-size:clamp(33px,4.5vw,68px);line-height:1.14;letter-spacing:-.05em;margin:12px 0 8px}.hero p{color:#dce9de}.graph{border-left:1px solid #548173;padding-left:clamp(18px,3vw,45px)}.graph strong{font:400 clamp(44px,5vw,74px)/1 Georgia,serif;color:var(--mint)}.graph span{margin-left:9px}.segments{display:flex;gap:4px;margin:13px 0 7px}.segments i{height:12px;background:var(--color);flex:1;border-radius:2px}.legend{font-size:13px;color:#deece1}
+.columns{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,.8fr);gap:clamp(20px,3vw,44px);margin-top:30px}.row>h2,aside h2{font-size:23px;letter-spacing:-.04em}.row small,.muted{color:#4d6159}.filters{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 12px}.filters button,.quiet{border:1px solid #b5c3b9;background:transparent;color:var(--ink);border-radius:30px;min-height:44px;padding:7px 14px}.filters [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}.filters b{margin-left:6px;font:600 12px ui-monospace,monospace}details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}summary{list-style:none;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 2px;cursor:pointer;min-height:66px}summary::-webkit-details-marker{display:none}summary::after{content:'+';font:22px/1 monospace;color:#47635a}details[open] summary::after{content:'−'}.dot{width:11px;height:11px;background:var(--color);border:1px solid #536352;border-radius:50%}.closed{border-radius:2px}.stale{transform:rotate(45deg);border-radius:1px}.subject{font-weight:650;font-size:17px}.meta{justify-content:flex-start;color:#506058;font-size:12px;gap:9px}.notes{padding:0 14px 14px 28px;color:#465951;font-size:14px;overflow-wrap:anywhere}.notes p{margin-bottom:4px}aside{align-self:start;background:#ebece3;border:1px solid #d2d6c8;border-radius:12px;padding:clamp(20px,2.4vw,34px)}aside h2{margin-bottom:8px}aside p{color:#47584f}.spec{padding:15px 0;border-block:1px solid #bfc8b9;margin:20px 0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:14px}.spec b{text-align:right}.check{display:flex;align-items:center;gap:10px;min-height:44px}.check input{width:18px;height:18px;accent-color:var(--pine)}.primary{background:var(--pine);color:white;border:0;border-radius:7px;font-weight:650;padding:12px 18px;width:100%;min-height:47px;margin-top:12px}.primary:hover{background:#0b342b}.foot{font-size:13px;margin-top:12px}.source{margin-top:25px;border-top:1px solid var(--line);padding-top:12px;color:#506058;font-size:13px}
+dialog{border:1px solid var(--ink);border-radius:12px;width:min(620px,calc(100% - 24px));padding:24px;background:var(--paper);color:var(--ink)}dialog::backdrop{background:#152b27a8}textarea{display:block;width:100%;height:min(45vh,360px);padding:14px;margin-block:12px;font:14px/1.55 ui-monospace,monospace;background:white;border:1px solid #aeb8b1;border-radius:5px}dialog .row{flex-wrap:wrap}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:16px}.graph{border-left:0;border-top:1px solid #548173;padding:14px 0 0;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:15px}.graph .legend{grid-column:2}.graph strong{font-size:38px}.graph .segments{margin:0}.columns{display:flex;flex-direction:column;gap:22px}.panel{order:2}aside{width:100%}.hero h1{margin-block:6px}.filters{gap:5px}.filters button{padding-inline:11px}header small{font-size:12px}.graph .legend{margin-top:-6px}.subject{font-size:16px}}
+</style>
+<header><div><span class="logo"><i class="mark" aria-hidden="true"></i>Issue Desk</span><small>microsoft / vscode</small></div></header>
+<main><section class="hero"><div><div class="kicker">WEDNESDAY · 09 DEC 2026</div><h1>工作日议题日报</h1><p>12 月 8 日 08:00 — 12 月 9 日 08:00 UTC</p></div><div class="graph"><div><strong id="total"></strong><span>条样本</span></div><div class="segments" id="segments" aria-hidden="true"></div><div id="legend" class="legend"></div></div></section>
+<div class="columns"><section class="panel"><div class="row"><h2>议题队列</h2><small id="visible" role="status"></small></div><div class="filters" role="group" aria-label="筛选议题"></div><div id="issues"></div></section>
+<aside><h2>生成日报</h2><p>将本期议题按状态整理为一份可复制的 Markdown 草稿。</p><div class="spec"><span>触发频率</span><b>每个工作日</b><span>标签</span><b class="mono">report</b><span>标题前缀</span><b class="mono">[daily-report]</b></div><label class="check"><input id="include" type="checkbox" checked>纳入待跟进议题</label><button class="primary" id="generate">生成 Markdown 草稿 ↗</button><p class="foot">预览使用公开快照，仅在浏览器生成草稿。</p></aside></div>
+<p class="source">数据来源：GitHub · microsoft/vscode 公开议题选样。本期将超过 30 天没有更新的开放议题列为待跟进。</p></main>
+<dialog aria-labelledby="draft-title"><div class="row"><h2 id="draft-title">日报草稿</h2><button class="quiet" id="close">关闭</button></div><textarea aria-label="Markdown 正文" readonly></textarea><button class="quiet" id="select">选中全文</button></dialog>
+<script>
+const snapshot = '2026-12-09T08:00:00Z';
+const groups = { all: '全部', opened: '新增', closed: '已关闭', stale: '待跟进' };
+const colors = { opened: 'var(--open)', closed: 'var(--closed)', stale: 'var(--stale)' };
+const records = [
+  {"number": 352715, "short": "macOS 预览版更新在准备阶段失败", "title": "[macOS] Insiders update fails during early staging", "created": "2026-12-09T07:50:59Z", "closed": null, "updated": "2026-12-09T07:51:13Z"},
+  {"number": 352709, "short": "提交图谱仍显示未匹配筛选条件的提交", "title": "Source Control Graph keeps non-matching commits visible in Filter mode", "created": "2026-12-09T07:01:56Z", "closed": null, "updated": "2026-12-09T07:09:41Z"},
+  {"number": 352695, "short": "下拉框获得焦点后，Esc 无法关闭断点面板", "title": "Escape does not cancel the breakpoint widget when a select box has focus", "created": "2026-12-09T04:42:34Z", "closed": null, "updated": "2026-12-09T07:05:33Z"},
+  {"number": 350418, "short": "为高对比度主题补充搜索匹配高亮色", "title": "Style tokens: provide find match highlight colors for High Contrast themes", "created": "2026-11-25T16:27:09Z", "closed": "2026-12-09T02:56:29Z", "updated": "2026-12-09T02:56:49Z"},
+  {"number": 295212, "short": "允许将并排差异视图设为默认", "title": "Setting to make side by side diff view the default for changes made by copilot", "created": "2026-02-13T17:01:20Z", "closed": "2026-12-09T00:22:43Z", "updated": "2026-12-09T00:23:08Z"},
+  {"number": 352034, "short": "从命令面板恢复上一次聊天检查点", "title": "Chat: Restore to Last Checkpoint command is a no-op and missing from Command Palette", "created": "2026-12-04T17:40:39Z", "closed": "2026-12-08T23:33:01Z", "updated": "2026-12-08T23:33:16Z"},
+  {"number": 324946, "short": "用快速选择器展示受阻会话", "title": "Use QuickPick for the blocked sessions context view", "created": "2026-07-08T14:32:52Z", "closed": null, "updated": "2026-11-08T23:27:11Z"},
+  {"number": 206225, "short": "源码管理树未显示目录状态装饰", "title": "SCM - Tree view versioned directories decorations ignored", "created": "2024-02-26T09:12:59Z", "closed": null, "updated": "2026-11-08T20:01:46Z"},
+];
+const dialog = document.querySelector('dialog');
+// 依据快照时间和 GitHub 时间戳判定日报分组；同日新开并关闭的议题可进入两组。
+function memberships(issue) {
+  const end = Date.parse(snapshot), day = 86400000;
+  const withinDay = value => Date.parse(value) > end - day && Date.parse(value) <= end;
+  const result = [];
+  if (withinDay(issue.created)) result.push('opened');
+  if (withinDay(issue.closed)) result.push('closed');
+  if (!issue.closed && end - Date.parse(issue.updated) > 30 * day) result.push('stale');
+  return result;
+}
+// 将快照字段作为文本放入 DOM，保持 GitHub 原标题可供核对。
+function element(tag, text, className = '') {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = className;
+  return node;
+}
+// 同步筛选按钮、屏幕阅读器状态与可用原生键盘展开的明细列表。
+function filter(group) {
+  const rows = records.filter(issue => group === 'all' || memberships(issue).includes(group));
+  document.querySelector('#visible').textContent = `${rows.length} 条议题`;
+  for (const button of document.querySelectorAll('.filters button')) button.setAttribute('aria-pressed', String(button.dataset.group === group));
+  const list = document.querySelector('#issues');
+  list.replaceChildren();
+  for (const issue of rows) {
+    const kind = memberships(issue)[0];
+    const details = element('details', '');
+    const summary = element('summary', '');
+    const dot = element('span', '', `dot ${kind}`);
+    dot.style.setProperty('--color', colors[kind]);
+    const body = element('div', '');
+    body.append(element('div', issue.short, 'subject'), element('div', `#${issue.number} · ${groups[kind]}`, 'meta'));
+    summary.append(dot, body);
+    const notes = element('div', '', 'notes');
+    notes.append(element('p', issue.title), element('p', `创建 ${issue.created}　最近更新 ${issue.updated}`));
+    if (issue.closed) notes.append(element('p', `关闭 ${issue.closed}`));
+    details.append(summary, notes); list.append(details);
+  }
+}
+for (const [key, label] of Object.entries(groups)) {
+  const count = records.filter(issue => key === 'all' || memberships(issue).includes(key)).length;
+  const button = element('button', label); button.dataset.group = key; button.append(element('b', count));
+  button.addEventListener('click', () => filter(key)); document.querySelector('.filters').append(button);
+}
+document.querySelector('#total').textContent = String(records.length).padStart(2, '0');
+for (const issue of records) { const segment = element('i', ''); segment.style.setProperty('--color', colors[memberships(issue)[0]]); document.querySelector('#segments').append(segment); }
+document.querySelector('#legend').textContent = Object.keys(colors).map(key => groups[key] + ' ' + records.filter(issue => memberships(issue).includes(key)).length).join('　/　');
+filter('all');
+// 生成覆盖整期快照的草稿，队列筛选仅影响浏览，复选框决定是否纳入待跟进项。
+document.querySelector('#generate').addEventListener('click', () => {
+  const lines = ['# [daily-report] 2026-12-09 · microsoft/vscode', '标签：report', '', '周期：24 小时，截至 ' + snapshot + '（公开样本）'];
+  for (const key of Object.keys(colors)) {
+    if (key === 'stale' && !document.querySelector('#include').checked) continue;
+    lines.push('', '## ' + groups[key]);
+    for (const issue of records.filter(item => memberships(item).includes(key))) lines.push(`- [#${issue.number}](https://github.com/microsoft/vscode/issues/${issue.number}) ${issue.short}`);
+  }
+  dialog.querySelector('textarea').value = lines.join('\n'); dialog.showModal();
+});
+document.querySelector('#close').addEventListener('click', () => dialog.close());
+document.querySelector('#select').addEventListener('click', () => dialog.querySelector('textarea').select());
+</script></html>

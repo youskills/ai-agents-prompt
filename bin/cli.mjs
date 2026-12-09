@@ -84,7 +84,7 @@ function main() {
   if (cmd === 'add' || cmd === 'install') {
     const slug = args[1]
     if (!slug) {
-      console.error('请指定要导入的资源 slug，例如: add frontend-design')
+      console.error('请指定要导入的资源 slug，例如: add better-typography')
       process.exit(1)
     }
 
