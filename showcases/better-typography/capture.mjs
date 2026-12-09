@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
+import { checkStyle } from '../check-style.mjs'
 
 const local = new URL('./index.html', import.meta.url)
 const target = process.argv[2] || local.href
@@ -12,6 +13,8 @@ try {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     await page.goto(target)
+    await checkStyle(page)
+    await page.locator('#site-style').selectOption('alt')
     assert.equal(await page.title(), 'Counterform — a working type specimen')
     await page.getByRole('button', { name: 'Original' }).click()
     assert.equal(await page.locator('.copy').evaluate(el => getComputedStyle(el).lineHeight), '19.04px')

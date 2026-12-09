@@ -1,0 +1,24 @@
+{
+  "repo": "addyosmani/web-quality-skills",
+  "ref": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+  "file": "skills/accessibility/SKILL.md",
+  "type": "skill",
+  "focus": "accessibility",
+  "title": "Accessibility · 山线铁路无障碍订座",
+  "description": "通过跳转链接、原生席位单选、错误反馈与焦点恢复完成乘车凭据预览。",
+  "tags": [
+    "铁路出行",
+    "accessibility",
+    "web-design"
+  ],
+  "case_title": "山线车票 · 两种线路视觉",
+  "model": "Codex CLI",
+  "interaction": "通过跳转链接、原生席位单选、错误反馈与焦点恢复完成乘车凭据预览。切换「山线纸票」和「夜班站牌」保留选择。",
+  "variables": "山线纸票 / 夜班站牌",
+  "verification_note": "桌面及手机 Chromium 验证两种行业风格、键盘操作、业务状态与横向溢出。",
+  "styles": [
+    "Skeuomorphism",
+    "Dark Mode (OLED)"
+  ],
+  "style_reference": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/README.zh.md"
+}

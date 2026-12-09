@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
+import { checkStyle } from './check-style.mjs'
 
 // 在两个视口执行案例自身的交互验收；仅本地渲染生成截图和发布指纹。
 export async function captureSite(moduleUrl, exercise) {
@@ -14,6 +15,8 @@ export async function captureSite(moduleUrl, exercise) {
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
       await page.goto(target)
+      await checkStyle(page)
+      await page.locator('#site-style').selectOption('alt')
       await exercise(page)
       await page.goto(target)
       await page.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())))

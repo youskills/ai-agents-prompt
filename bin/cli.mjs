@@ -55,6 +55,15 @@ function resolveDestination(cwd, item, target) {
   return path.join(cwd, rootDir, 'prompts', `${slug}${ext}`)
 }
 
+// 保留配套文档的相对路径，使 Skill 原文中的多层引用在安装后仍可打开。
+function bundleFiles(root, relative = '') {
+  return fs.readdirSync(path.join(root, relative), { withFileTypes: true }).flatMap(entry => {
+    const name = path.join(relative, entry.name)
+    if (entry.isDirectory()) return bundleFiles(root, name)
+    return entry.isFile() ? [name] : []
+  })
+}
+
 // 列出目录资源，或按名称、别名及资源 ID 将原文复制到目标目录。
 function main() {
   const args = process.argv.slice(2)
@@ -114,7 +123,7 @@ function main() {
     }
 
     const bundle = path.resolve(CATALOG_DIR, '..', 'bundles', found.id)
-    const companions = fs.existsSync(bundle) ? fs.readdirSync(bundle) : []
+    const companions = fs.existsSync(bundle) ? bundleFiles(bundle) : []
     const destPath = target === 'cursor' && companions.length
       ? path.join(process.cwd(), '.cursor', 'rules', found.slug, 'SKILL.md')
       : resolveDestination(process.cwd(), found, target)
@@ -125,8 +134,10 @@ function main() {
       process.exit(1)
     }
 
-    fs.mkdirSync(path.dirname(destPath), { recursive: true })
-    for (const [source, destination] of files) fs.copyFileSync(source, destination)
+    for (const [source, destination] of files) {
+      fs.mkdirSync(path.dirname(destination), { recursive: true })
+      fs.copyFileSync(source, destination)
+    }
 
     console.log(`✓ 已导入 [${found.type.toUpperCase()}] ${found.title}`)
     console.log(`  写入路径: ${path.relative(process.cwd(), destPath)}`)

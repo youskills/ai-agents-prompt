@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
+import { checkStyle } from '../check-style.mjs'
 
 const local = new URL('./index.html', import.meta.url)
 const target = process.argv[2] || local.href
@@ -12,6 +13,8 @@ try {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     await page.goto(target)
+    await checkStyle(page)
+    await page.locator('#site-style').selectOption('alt')
     assert.equal(await page.title(), 'Issue Desk · 工作日议题日报')
     for (const [category, count] of [['新增', 3], ['已关闭', 3], ['待跟进', 2], ['全部', 8]]) {
       await page.getByRole('button', { name: new RegExp(category) }).click()

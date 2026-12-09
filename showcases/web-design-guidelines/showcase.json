@@ -1,0 +1,24 @@
+{
+  "repo": "vercel-labs/agent-skills",
+  "ref": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+  "file": "skills/web-design-guidelines/SKILL.md",
+  "type": "skill",
+  "focus": "interaction",
+  "title": "Web Design Guidelines · 独立影展排片",
+  "description": "按片长筛选场次，用键盘加入或移除片单，观察实时计数、空状态和焦点恢复。",
+  "tags": [
+    "文化影展",
+    "interaction",
+    "web-design"
+  ],
+  "case_title": "Frame Shift · 独立影展排片手册",
+  "model": "Codex CLI",
+  "interaction": "按片长筛选场次，用键盘加入或移除片单，观察实时计数、空状态和焦点恢复。切换「丝印海报」和「黑盒影院」保留选择。",
+  "variables": "丝印海报 / 黑盒影院",
+  "verification_note": "桌面及手机 Chromium 验证两种行业风格、键盘操作、业务状态与横向溢出。",
+  "styles": [
+    "Vibrant & Block-based",
+    "Dark Mode (OLED)"
+  ],
+  "style_reference": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/README.zh.md"
+}

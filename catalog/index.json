@@ -1,7 +1,22 @@
 {
-  "generated_at": "2026-12-09T08:07:00Z",
-  "count": 4,
+  "generated_at": "2026-12-09T08:37:28Z",
+  "count": 6,
   "items": [
+    {
+      "id": "res_cf2cfcaf8151",
+      "slug": "accessibility",
+      "type": "skill",
+      "title": "Accessibility · 山线铁路无障碍订座",
+      "description": "通过跳转链接、原生席位单选、错误反馈与焦点恢复完成乘车凭据预览。",
+      "verified": true,
+      "file": "skills/accessibility/SKILL.md",
+      "source_repo": "addyosmani/web-quality-skills",
+      "source_path": "skills/accessibility/SKILL.md",
+      "source_commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+      "content_sha256": "267fb2a0707d6142f2871f22688203a42ba21291a2aa200fb740936e41362b5d",
+      "license": "MIT",
+      "updated_at": "2026-12-09T08:37:28Z"
+    },
     {
       "id": "res_b2cbcdb0ee12",
       "slug": "better-colors",
@@ -62,6 +77,21 @@
       "source_commit": "a79765242d31b158ce279f11a88f7eb155a52aea",
       "content_sha256": "39682f8217a86fc24d59ad1dc336720b7020039019d21cf93e099d7cdbd444d2",
       "license_notice": "MIT License\n\nCopyright GitHub, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+    },
+    {
+      "id": "res_7929646f0d65",
+      "slug": "web-design-guidelines",
+      "type": "skill",
+      "title": "Web Design Guidelines · 独立影展排片",
+      "description": "按片长筛选场次，用键盘加入或移除片单，观察实时计数、空状态和焦点恢复。",
+      "verified": true,
+      "file": "skills/web-design-guidelines/SKILL.md",
+      "source_repo": "vercel-labs/agent-skills",
+      "source_path": "skills/web-design-guidelines/SKILL.md",
+      "source_commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "content_sha256": "360b1240acfffa95e76373db9f837a1f28aba8f6d4c361e3d588be0eaefaa070",
+      "license": "MIT",
+      "updated_at": "2026-12-09T08:37:28Z"
     }
   ]
 }
