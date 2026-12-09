@@ -34,7 +34,7 @@
       "type": "prompt",
       "title": "Conventional Commit · 生成提交说明并提交变更",
       "description": "引导 Copilot 检查 Git 差异、暂存选定文件，按约定式提交格式撰写说明，并在集成终端直接执行 git commit。",
-      "verified": false,
+      "verified": true,
       "file": "prompts/conventional-commit.md",
       "source_repo": "github/awesome-copilot",
       "source_path": "prompts/conventional-commit.prompt.md",

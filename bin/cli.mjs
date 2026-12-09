@@ -55,6 +55,7 @@ function resolveDestination(cwd, item, target) {
   return path.join(cwd, rootDir, 'prompts', `${slug}${ext}`)
 }
 
+// 列出目录资源，或按名称、别名及资源 ID 将原文复制到目标目录。
 function main() {
   const args = process.argv.slice(2)
   const cmd = args[0]
@@ -97,9 +98,10 @@ function main() {
       }
     }
 
-    const found = items.find(
-      (x) => x.slug === slug || x.id === slug || x.slug.toLowerCase() === slug.toLowerCase()
-    )
+    const requestedName = slug.toLowerCase()
+    const promptName = requestedName.replace(/-prompt$/, '')
+    const found = items.find(item => item.id === slug || item.slug.toLowerCase() === requestedName)
+      ?? items.find(item => item.type === 'prompt' && item.slug.toLowerCase().replace(/-prompt$/, '') === promptName)
     if (!found) {
       console.error(`未找到资源「${slug}」。可运行 list 查看所有可用 slug。`)
       process.exit(1)
