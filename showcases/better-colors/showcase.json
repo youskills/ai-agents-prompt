@@ -1,0 +1,11 @@
+{
+  "repo": "jakubkrehel/skills", "ref": "185cb53a3035d48212cb9b553770400c89e249f3", "file": "skills/better-colors/SKILL.md", "type": "skill", "focus": "visual-design",
+  "title": "Better Colors · 美术馆展墙配色",
+  "description": "为梵高《麦田与柏树》试配三种展墙，调节明度，观察展签墨色、颜色值和文字对比度如何联动。",
+  "tags": ["美术馆", "color-system", "contrast"], "case_title": "Salon Chromatique · 展墙色彩工作室", "model": "Codex CLI",
+  "interaction": "在陶土、苔绿与岩蓝之间切换，用滑杆改变明度，读取当前展签与展墙的对比度。",
+  "variables": "展墙与展签语义颜色、黑白墨色和实时亮度比。",
+  "verification_note": "桌面及手机 Chromium 验证画作加载、三种墙色、键盘调光、对比度读数与无横向溢出。",
+  "inspiration": "https://www.metmuseum.org/art/collection/search/436535",
+  "image_sources": ["https://collectionapi.metmuseum.org/public/collection/v1/objects/436535"]
+}

@@ -1,7 +1,37 @@
 {
-  "generated_at": "2026-12-09T07:52:40Z",
-  "count": 2,
+  "generated_at": "2026-12-09T08:07:00Z",
+  "count": 4,
   "items": [
+    {
+      "id": "res_b2cbcdb0ee12",
+      "slug": "better-colors",
+      "type": "skill",
+      "title": "Better Colors · 美术馆展墙配色",
+      "description": "为梵高《麦田与柏树》试配三种展墙，调节明度，观察展签墨色、颜色值和文字对比度如何联动。",
+      "verified": true,
+      "file": "skills/better-colors/SKILL.md",
+      "source_repo": "jakubkrehel/skills",
+      "source_path": "skills/better-colors/SKILL.md",
+      "source_commit": "185cb53a3035d48212cb9b553770400c89e249f3",
+      "content_sha256": "9337ae0216848e5fde233e6aa101c98286d8e70b967c5bd96bde08a29436b17e",
+      "license": "MIT",
+      "updated_at": "2026-12-09T08:07:00Z"
+    },
+    {
+      "id": "res_2e3b92709615",
+      "slug": "better-motion",
+      "type": "skill",
+      "title": "Better Motion · 行星观测台交互动效",
+      "description": "用航天科普站演示按压反馈、目标切换与减弱动态模式。两幅卡西尼行星影像随操作切换，观测记录与影像编号同步更新。",
+      "verified": true,
+      "file": "skills/better-motion/SKILL.md",
+      "source_repo": "jakubkrehel/skills",
+      "source_path": "skills/better-motion/SKILL.md",
+      "source_commit": "185cb53a3035d48212cb9b553770400c89e249f3",
+      "content_sha256": "cb2da9e1ad468e2c3c80ec8070c0c3d1ecddd585834418cf0b45cc49e8dc82c3",
+      "license": "MIT",
+      "updated_at": "2026-12-09T08:07:00Z"
+    },
     {
       "id": "res_b4ce65f9ecf6",
       "slug": "better-typography",

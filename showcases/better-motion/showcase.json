@@ -1,0 +1,11 @@
+{
+  "repo": "jakubkrehel/skills", "ref": "185cb53a3035d48212cb9b553770400c89e249f3", "file": "skills/better-motion/SKILL.md", "type": "skill", "focus": "interaction",
+  "title": "Better Motion · 行星观测台交互动效",
+  "description": "用航天科普站演示按压反馈、目标切换与减弱动态模式。两幅卡西尼行星影像随操作切换，观测记录与影像编号同步更新。",
+  "tags": ["航天科普", "motion", "interaction"], "case_title": "Periapsis · 卡西尼行星观测台", "model": "Codex CLI",
+  "interaction": "切换土星与木星，观察位移和淡入，再开启减弱动态对照同一操作。",
+  "variables": "按压缩放 0.96、150ms；切换位移 16px；减弱动态时直接换图。",
+  "verification_note": "桌面及手机 Chromium 验证影像解码、键盘换星、记录同步、系统及手动减弱动态与无横向溢出。",
+  "inspiration": "https://science.nasa.gov/eyes/",
+  "image_sources": ["https://images.nasa.gov/details/PIA11141", "https://images.nasa.gov/details/PIA02873"]
+}
