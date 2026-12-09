@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counterform — a working type specimen</title>
+<style>
+* { box-sizing: border-box }
+:root { --paper: #f5f1e9; --ink: #21211e; --rule: #b8b3a8; --print: #22398b; --signal: #ffa17d; --display: Georgia, 'Times New Roman', serif; --body: Arial, Helvetica, sans-serif }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.55 var(--body) }
+main, header, footer { width: min(1440px, 100%); padding-inline: clamp(16px, 4vw, 66px); margin: auto }
+header, footer, .bar, .toolbar, .scale, .cue { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+header { padding-block: 17px; border-bottom: 1px solid var(--ink) }
+.brand { font: bold 24px/1 var(--display); letter-spacing: -.04em }
+.brand i { display: inline-block; width: 21px; height: 21px; border-radius: 50%; margin-right: 8px; vertical-align: -2px; background: repeating-linear-gradient(110deg, var(--ink) 0 2px, transparent 2px 4px) }
+.label, footer, dt { font: bold 12px/1.4 var(--body); letter-spacing: .1em; text-transform: uppercase }
+header a { color: inherit; text-underline-offset: 5px; padding-block: 10px }
+main { padding-block: clamp(20px, 3vw, 46px) }
+.workspace { display: grid; grid-template-columns: minmax(0,1.9fr) minmax(260px,1fr); border: 1px solid var(--ink) }
+.poster { position: relative; isolation: isolate; overflow: hidden; min-height: clamp(448px, 43vw, 640px); color: #fff7df; background: var(--print); display: flex; flex-direction: column; justify-content: space-between; padding: clamp(20px, 3.2vw, 56px) }
+.record { position: absolute; z-index: -1; width: 82%; aspect-ratio: 1; right: -29%; top: 14%; border-radius: 50%; transform: rotate(-21deg); background: repeating-radial-gradient(ellipse at 44% 53%, var(--print) 0 4px, var(--signal) 4.5px 7px); box-shadow: 0 0 0 2px var(--signal) }
+.record::after { content: ''; position: absolute; inset: 36%; border-radius: 50%; background: radial-gradient(circle, var(--print) 0 4%, var(--signal) 5% 62%, var(--print) 63% 65%, var(--signal) 66%) }
+.poster h1 { font: 400 clamp(80px, 10vw, 162px)/.95 var(--display); letter-spacing: -.065em; margin: 30px 0; max-width: 6ch; text-wrap: balance }
+.poster h1 em { font-weight: 400 }
+.poster h1 { paint-order: stroke fill; -webkit-text-stroke: 2px var(--print) }
+.poster .bar { align-items: flex-end; border-top: 1px solid #fff9; padding-top: 12px }
+.poster .label { width: fit-content; background: var(--print); padding-right: 5px }
+.panel { padding: clamp(20px, 2.4vw, 40px); display: flex; flex-direction: column; justify-content: center; gap: 22px }
+h2, h3, p, fieldset { margin: 0 }
+.panel h2, h3 { font: 400 clamp(29px, 3vw, 48px)/1.12 var(--display); letter-spacing: -.04em }
+.panel p { color: #524e46; max-width: 32ch }
+fieldset { padding: 0; border: 0; min-width: 0 } legend, label { padding: 0; margin-bottom: 8px; display: block }
+.choices { display: flex; border: 1px solid var(--ink); width: 100% }
+button { min-height: 44px; color: inherit; cursor: pointer; font: 600 15px/1.2 var(--body) }
+.choices button { flex: 1; border: 0; background: transparent }
+.choices button[aria-pressed=true] { color: var(--paper); background: var(--ink) }
+input { width: 100%; accent-color: var(--print); min-height: 32px; margin: 0 }
+.scale, output, time { font-variant-numeric: tabular-nums }
+.scale { font-size: 13px; color: #535048 }
+:focus-visible { outline: 3px solid #b94518; outline-offset: 3px }
+.reading { padding-top: 38px; display: grid; grid-template-columns: minmax(0,2fr) minmax(220px,.8fr); gap: clamp(22px, 5vw, 80px) }
+.reading h2 { font: 400 clamp(30px, 3.8vw, 60px)/1.12 var(--display); letter-spacing: -.04em; text-wrap: balance; margin: 10px 0 16px }
+.copy { max-width: var(--measure, 66ch); font: 400 17px/1.58 var(--body); text-wrap: pretty }
+.cues { border-top: 2px solid var(--ink); padding-top: 12px }.cue { min-height: 43px; border-bottom: 1px solid var(--rule); font-size: 15px }.cue time { color: #514a40 }
+.raw .poster h1 { font-family: var(--body); font-weight: 700; letter-spacing: 0; line-height: 1.15 }.raw .reading h2 { font-family: var(--body); letter-spacing: 0; font-size: 25px }.raw .copy { line-height: 1.12; text-wrap: wrap }.raw time { font-variant-numeric: proportional-nums }
+footer { padding-block: 24px; border-top: 1px solid var(--rule); font-size: 11px }
+@media(max-width:760px){ .workspace,.reading { grid-template-columns: 1fr }.poster { min-height: 375px }.poster h1 { font-size: clamp(84px,18vw,128px) }.panel { gap: 16px }.panel h2 { font-size: 33px }.reading { padding-top: 24px }.cue { min-height: 44px } }
+</style>
+<header><span class="brand"><i aria-hidden="true"></i>Counterform</span><a class="label" href="#reading">Reading proof ↓</a></header>
+<main>
+  <div class="workspace">
+    <section class="poster" aria-labelledby="headline">
+      <div class="record" aria-hidden="true"></div><span class="label">Counterform Audio Editions</span>
+      <h1 id="headline">After<br><em>Hours.</em></h1>
+      <div class="bar"><span class="label">Night sessions<br>Listening notes</span><span class="label">Side A / 33⅓ RPM</span></div>
+    </section>
+    <aside class="panel" aria-labelledby="controls"><div><h2 id="controls">Type controls</h2><p>Compare two settings on the same sleeve and reading proof.</p></div>
+      <fieldset><legend class="label">Typesetting</legend><div class="choices"><button id="original" aria-pressed="false">Original</button><button id="refined" aria-pressed="true">Refined</button></div></fieldset>
+      <div><label class="label" for="measure">Reading measure · <output id="value" for="measure">66 ch</output></label><input id="measure" type="range" min="34" max="75" value="66"><div class="scale"><span>Narrow</span><span>Wide</span></div></div>
+      <p role="status" id="state">Serif display, relaxed leading and aligned timecodes.</p>
+    </aside>
+  </div>
+  <section id="reading" class="reading" aria-labelledby="story"><article><span class="label">Sleeve notes / Side A</span><h2 id="story">The shape of a late set.</h2><p class="copy">At closing time, the room becomes an instrument. The kick softens, the piano moves forward, and the smallest sound carries to the back wall. These three cuts follow that shift, from the first needle drop to the last train home.</p></article>
+    <div class="cues"><span class="label">Track index</span><div class="cue"><span>Room Tone</span><time>01:08</time></div><div class="cue"><span>Night Windows</span><time>04:41</time></div><div class="cue"><span>Last Train</span><time>11:12</time></div></div>
+  </section>
+</main>
+<footer><span>Counterform / Type specimens</span><span>Audio edition · 01</span></footer>
+<script>
+const original = document.querySelector('#original');
+const refined = document.querySelector('#refined');
+const measure = document.querySelector('#measure');
+// 同时切换封套、正文和曲目时间码，让两种排版可以在同一内容上对照。
+function setRefined(enabled) {
+  document.body.classList.toggle('raw', !enabled);
+  original.setAttribute('aria-pressed', String(!enabled));
+  refined.setAttribute('aria-pressed', String(enabled));
+  document.querySelector('#state').textContent = enabled ? 'Serif display, relaxed leading and aligned timecodes.' : 'Default heading, tight leading and proportional timecodes.';
+}
+original.addEventListener('click', () => setRefined(false));
+refined.addEventListener('click', () => setRefined(true));
+// 行长以当前正文字体的字符宽度为单位，窄屏始终受容器宽度约束。
+measure.addEventListener('input', () => {
+  document.documentElement.style.setProperty('--measure', measure.value + 'ch');
+  document.querySelector('#value').value = measure.value + ' ch';
+});
+</script>
+</html>

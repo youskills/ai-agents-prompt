@@ -6,3 +6,4 @@
 /bin/*
 !/bin/cli.mjs
 /hub-server
+/node_modules/

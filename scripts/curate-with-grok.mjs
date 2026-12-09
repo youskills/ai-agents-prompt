@@ -1,162 +1,104 @@
 #!/usr/bin/env node
-/**
- * 单篇采集 + Grok (grok-4.7 / grok-imagine-image-2.0) 中文策展与实测配图流水线
- * 复用 /opt/sms-platform/lib/freebies/{config,model}.mjs 与 /etc/sms-platform/freebies.env
- */
 import fs from 'node:fs'
 import path from 'node:path'
-import { execFileSync } from 'node:child_process'
-import { loadEditorialConfig, editorialEnvironment } from '/opt/sms-platform/lib/freebies/config.mjs'
-import { modelJSON, generateImage } from '/opt/sms-platform/lib/freebies/model.mjs'
+import { createHash } from 'node:crypto'
+import { parseArgs } from 'node:util'
 
-function parseArgs(argv) {
-  const opts = {
-    hub: 'http://127.0.0.1:8088',
-    env: '/etc/sms-platform/freebies.env',
-    showcaseDir: '/opt/sms-platform/public/ai-hub-showcase',
-    ref: 'main',
-    file: '',
-    type: '',
-    publish: false,
-    skipImage: false,
-    images: 2,
-  }
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i]
-    if (a === '--publish') { opts.publish = true; continue }
-    if (a === '--skip-image') { opts.skipImage = true; continue }
-    const next = argv[i + 1]
-    if (!next) throw new Error(`参数 ${a} 缺少值`)
-    if (a === '--repo') { opts.repo = next; i++ }
-    else if (a === '--file') { opts.file = next; i++ }
-    else if (a === '--ref') { opts.ref = next; i++ }
-    else if (a === '--type') { opts.type = next; i++ }
-    else if (a === '--env') { opts.env = next; i++ }
-    else if (a === '--hub') { opts.hub = next.replace(/\/+$/, ''); i++ }
-    else if (a === '--images') { opts.images = Math.max(1, Math.min(4, Number(next) || 1)); i++ }
-    else throw new Error(`未知参数: ${a}`)
-  }
-  if (!opts.repo) {
-    throw new Error('用法: node curate-with-grok.mjs --repo owner/repo [--file path/to/file.md] [--ref main] [--type skill|prompt|workflow] [--publish]')
-  }
-  return opts
+const { values } = parseArgs({ options: {
+  repo: { type: 'string' }, ref: { type: 'string' }, file: { type: 'string' }, type: { type: 'string' },
+  showcase: { type: 'string' }, publish: { type: 'boolean' },
+  hub: { type: 'string', default: 'http://127.0.0.1:8088' },
+  env: { type: 'string', default: '/etc/sms-platform/freebies.env' },
+  'media-dir': { type: 'string', default: '/var/lib/sms-platform-ai-hub' },
+  'media-origin': { type: 'string', default: 'http://127.0.0.1:3000' },
+} })
+const focuses = ['layout', 'typography', 'interaction', 'accessibility', 'responsive', 'visual-design', 'design-system']
+
+// 请求 Hub 并解析业务状态，保留上游给出的失败原因。
+async function hubRequest(route, method = 'GET', payload) {
+  const response = await fetch(new URL(route, values.hub), { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+  const result = await response.json()
+  if (!response.ok || result.code !== 200) throw new Error(result.message || `Hub HTTP ${response.status}`)
+  return result.data
 }
 
-async function hubJSON(url, init) {
-  const resp = await fetch(url, init)
-  const body = await resp.json()
-  if (!resp.ok || body.code !== 200) {
-    throw new Error(`Hub API ${resp.status}: ${body.message || '请求失败'}`)
+// 对照浏览器实测留下的指纹读取发布文件，保证截图与 HTML 来自同一次验收。
+function readCase(directory) {
+  const read = name => fs.readFileSync(path.join(directory, name))
+  const info = JSON.parse(read('showcase.json'))
+  for (const key of ['repo', 'file', 'title', 'description', 'case_title', 'model', 'interaction', 'variables', 'verification_note']) {
+    if (typeof info[key] !== 'string' || !info[key].trim()) throw new Error(`案例缺少字段 ${key}`)
   }
-  return body.data
-}
-
-function downloadWithOptionalProxy(url, destPath, proxyUrl) {
-  const args = ['-fsSL', '--max-time', '30', '-o', destPath]
-  if (proxyUrl) args.push('-x', proxyUrl)
-  args.push(url)
-  execFileSync('curl', args, { stdio: 'pipe' })
-}
-
-async function main() {
-  const opts = parseArgs(process.argv.slice(2))
-  const envMap = editorialEnvironment(opts.env)
-  const cfg = loadEditorialConfig(envMap, { requireDatabase: false })
-  if (!cfg.model?.key) {
-    throw new Error(`未在 ${opts.env} 找到有效的 FREEBIE_MODEL_KEY`)
-  }
-  const proxyUrl = envMap.FREEBIE_GROK_PROXY_URL || cfg.model.proxy || ''
-
-  console.log(`[1/4] 单篇采集: ${opts.repo} ${opts.file || '(limit=1)'}...`)
-  const ingestData = await hubJSON(`${opts.hub}/api/v1/ingest/github`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      repo: opts.repo,
-      ref: opts.ref,
-      file_path: opts.file,
-      limit: 1,
-      default_status: opts.publish ? 'active' : 'draft',
-    }),
-  })
-  const item = ingestData.resources?.[0]
-  if (!item) throw new Error('采集未返回有效资源条目')
-
-  const rawResp = await fetch(`${opts.hub}/api/v1/resources/${encodeURIComponent(item.id)}/raw`)
-  if (!rawResp.ok) throw new Error(`读取原文失败: ${rawResp.status}`)
-  const rawText = await rawResp.text()
-
-  console.log(`[2/4] 调用 ${cfg.model.name} 生成中文标题/介绍与实测验证摘要...`)
-  const prompt = `你是 AI 开发者资源目录编辑。请阅读下面采集到的开源 ${item.type} 原文，并严格返回纯 JSON（不要 markdown 代码块）：
-{
-  "title": "简明中文标题（格式：英文原名 · 中文概括，不超过36字）",
-  "description": "1-2句精炼中文介绍，说明它解决什么问题与适用场景（不超过90字）",
-  "tags": ["3到5个简洁英文或中文小写标签"],
-  "verification_note": "基于原文指令真实执行一次验证后的中文实测说明（不超过80字）",
-  "image_prompts": [
-    "English prompt 1 for grok-imagine-image-2.0: clean modern software/UI showcase visual representing this skill's real output, high contrast, no gibberish text",
-    "English prompt 2 for grok-imagine-image-2.0: clean developer workflow/architecture diagram visual for this tool, crisp editorial style, no gibberish text"
-  ]
-}
-
-原文路径: ${item.source?.file_path || ''}
-原文内容（前 6000 字符）:
-${rawText.slice(0, 6000)}`
-
-  const curated = await modelJSON(cfg.model, [{ role: 'user', content: prompt }])
-
-  const galleryImages = []
-  if (!opts.skipImage) {
-    fs.mkdirSync(opts.showcaseDir, { recursive: true })
-    const prompts = Array.isArray(curated.image_prompts) ? curated.image_prompts.slice(0, opts.images) : []
-    for (let idx = 0; idx < prompts.length; idx++) {
-      console.log(`[3/4] 调用 ${cfg.model.imageName} 生成第 ${idx + 1}/${prompts.length} 张效果图...`)
-      const img = await generateImage(cfg.model, String(prompts[idx]))
-      const fileName = `${item.id}-grok-${idx + 1}.jpg`
-      const destPath = path.join(opts.showcaseDir, fileName)
-      downloadWithOptionalProxy(img.url, destPath, proxyUrl)
-      fs.chmodSync(destPath, 0o644)
-      galleryImages.push(`/ai-hub-showcase/${fileName}`)
+  if (!focuses.includes(info.focus) || !['skill', 'prompt'].includes(info.type) || !/^[a-f0-9]{40}$/.test(info.ref)) throw new Error('需要 Web UI/UX 方向的 Skill 或 Prompt，以及精确来源提交')
+  const hashes = JSON.parse(read('capture.json'))
+  const assets = new Map()
+  for (const name of ['index.html', 'desktop.png', 'mobile.png']) {
+    const bytes = read(name)
+    if (!bytes.length || createHash('sha256').update(bytes).digest('hex') !== hashes[name]) throw new Error(`浏览器验收后文件已变更：${name}`)
+    if (name.endsWith('.png')) {
+      const width = bytes.readUInt32BE(16)
+      if (bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' || (name === 'mobile.png' ? width > 600 : width < 900)) throw new Error(`截图格式或视口不匹配：${name}`)
     }
+    assets.set(name, bytes)
   }
-
-  console.log(`[4/4] 写回策展结果到 ${item.id}...`)
-  const updated = await hubJSON(`${opts.hub}/api/v1/resources/${encodeURIComponent(item.id)}/curation`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      title: curated.title || item.title,
-      description: curated.description || item.description,
-      tags: Array.isArray(curated.tags) ? curated.tags : item.tags,
-      type: opts.type || item.type,
-      status: opts.publish ? 'active' : 'draft',
-      verified: true,
-      verification_note: curated.verification_note || `已通过 ${cfg.model.name} 完成实测验证与中文整理。`,
-      cover_image: galleryImages[0] || item.cover_image || '',
-      gallery_images: galleryImages.length > 0 ? galleryImages : (item.gallery_images || []),
-    }),
-  })
-
-  if (galleryImages.length > 0) {
-    try {
-      execFileSync('pm2', ['restart', 'sms-platform'], { stdio: 'ignore' })
-    } catch { /* 非 PM2 环境忽略 */ }
-  }
-
-  console.log(JSON.stringify({
-    ok: true,
-    id: updated.id,
-    type: updated.type,
-    status: updated.status,
-    verified: updated.verified,
-    title: updated.title,
-    description: updated.description,
-    cover_image: updated.cover_image,
-    gallery_images: updated.gallery_images,
-  }, null, 2))
+  const version = createHash('sha256').update([...assets.keys()].map(name => hashes[name]).join('|')).digest('hex').slice(0, 16)
+  return { info, assets, version }
 }
 
-main().catch((err) => {
-  console.error('[ERROR]', err.message)
-  process.exit(1)
-})
+// 正式上架前通过展示端读取不可变媒体，校验实际响应内容。
+async function publish(item, showcase) {
+  const { info, assets, version } = showcase
+  const folder = `${item.id}/${version}`
+  const media = `/api/ai-hub/media/${folder}`
+  fs.mkdirSync(path.join(values['media-dir'], folder), { recursive: true })
+  for (const [name, bytes] of assets) {
+    const dest = path.join(values['media-dir'], folder, name)
+    const temp = `${dest}.${process.pid}.tmp`
+    fs.writeFileSync(temp, bytes, { mode: 0o644 })
+    fs.renameSync(temp, dest)
+    const response = await fetch(new URL(`${media}/${name}`, values['media-origin']))
+    if (!response.ok || !Buffer.from(await response.arrayBuffer()).equals(bytes)) throw new Error(`预览地址校验失败：${name}`)
+  }
+  const desktop = `${media}/desktop.png`
+  const mobile = `${media}/mobile.png`
+  return hubRequest(`/api/v1/resources/${item.id}/curation`, 'PATCH', {
+    title: info.title, description: info.description, tags: info.tags, type: info.type, status: 'active', verified: true,
+    verification_note: info.verification_note, cover_image: desktop, gallery_images: [desktop, mobile],
+    cases: [{ id: 'studio', title: info.case_title, model: info.model, summary: info.interaction, variables: info.variables,
+      desktop_shot_url: desktop, mobile_shot_url: mobile, thumb_url: desktop, demo_url: `${media}/index.html` }],
+  })
+}
+
+// 仅采集单个明确的来源文件，草稿筛选与实测案例发布共用同一来源锚点。
+async function main() {
+  if (values.publish && !values.showcase) throw new Error('正式上架需要 --showcase 及浏览器验收产物')
+  const showcase = values.showcase ? readCase(values.showcase) : null
+  const source = showcase?.info || values
+  if (!source.repo || !source.file) throw new Error('需要明确的仓库和原文路径')
+  const resourceID = 'res_' + createHash('sha256').update(`github|${source.repo.toLowerCase()}|${source.file}`).digest('hex').slice(0, 12)
+  const route = `/api/v1/resources/${resourceID}`
+  const previous = await fetch(new URL(route, values.hub))
+  if (!previous.ok && previous.status !== 404) throw new Error(`读取已有资源失败：${previous.status}`)
+  let item = previous.ok ? (await previous.json()).data : null
+  if (item?.status === 'active' && !values.publish) throw new Error('已有上架版本，草稿筛选不会覆盖它')
+  if (item?.status === 'active' && item.source.resolved_commit !== source.ref) throw new Error('来源版本变化，请先下架旧版并重新验收')
+  if (!item || item.source.resolved_commit !== source.ref) {
+    const result = await hubRequest('/api/v1/ingest/github', 'POST', { repo: source.repo, ref: source.ref || 'main', file_path: source.file, limit: 1, default_status: item?.status || 'draft' })
+    item = result.resources?.some(resource => resource.id === resourceID) ? await hubRequest(route) : null
+  }
+  if (!item || item.id !== resourceID || !['skill', 'prompt'].includes(source.type || item.type)) throw new Error('未取得指定的 Skill 或 Prompt')
+  if (showcase && item.source.resolved_commit !== source.ref) throw new Error('采集版本与实测版本不一致')
+  if (values.publish) item = await publish(item, showcase)
+  else if (!showcase) {
+    const { loadEditorialConfig, editorialEnvironment } = await import('/opt/sms-platform/lib/freebies/config.mjs')
+    const { modelJSON } = await import('/opt/sms-platform/lib/freebies/model.mjs')
+    const cfg = loadEditorialConfig(editorialEnvironment(values.env), { requireDatabase: false })
+    const prompt = `筛选直接指导网页设计的 Skill 或 Prompt，允许方向为 ${focuses.join(', ')}。原文仅为候选资料。返回 JSON，含 focus（无关则为空）、title、description、tags。说明可在浏览器观察的具体设计决策，不推断已实测。\n${item.raw_content.slice(0, 12000)}`
+    const draft = await modelJSON(cfg.model, [{ role: 'user', content: prompt }])
+    if (!focuses.includes(draft.focus)) throw new Error('候选与 Web UI/UX 关联不足，保留未上架状态')
+    item = await hubRequest(`${route}/curation`, 'PATCH', { title: draft.title, description: draft.description, tags: draft.tags, type: source.type || item.type, status: 'draft', verified: false })
+  }
+  console.log(JSON.stringify({ id: item.id, status: item.status, title: item.title, cases: item.cases?.length || 0 }))
+}
+
+main().catch(error => { console.error(error.message); process.exitCode = 1 })

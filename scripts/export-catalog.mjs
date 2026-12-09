@@ -49,6 +49,8 @@ for (const r of resources) {
     file: relFile,
     source_repo: r.source?.repo || '',
     source_path: r.source?.file_path || '',
+    source_commit: r.source?.resolved_commit || '',
+    content_sha256: r.content_sha256 || '',
     license: r.license?.spdx_id || 'UNKNOWN',
     updated_at: r.updated_at || '',
   })

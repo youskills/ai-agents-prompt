@@ -20,6 +20,18 @@
 4. **最小浏览 / 详情 / 复制 Web 页面**
    - 由服务端内嵌静态页面直接提供访问（`GET /`），支持关键词搜索、类型筛选、状态筛选、GitHub 仓库一键采集、资源详情抽屉、来源/License/版本展示及一键复制原文。
 
+## Web UI/UX 精选
+
+新精选遵循 [Web UI/UX 采集标准](docs/PRODUCT_AND_DOMAIN.md#5-web-uiux-单篇精选与上架)。`showcases/better-typography/` 包含可交互排版校样、浏览器验收脚本、双端截图和固定版本的来源说明。安装后的 Skill 同时包含参考文档与许可证。
+
+在安装开发依赖并准备 Chromium 后，可重新验收案例。在连接 Hub 的发布主机运行最后一条命令即可同步验收过的媒体并上架。
+
+```bash
+npm ci
+CHROMIUM_PATH=/path/to/chrome node showcases/better-typography/capture.mjs
+node scripts/curate-with-grok.mjs --showcase showcases/better-typography --publish
+```
+
 ## 目录结构
 
 ```text

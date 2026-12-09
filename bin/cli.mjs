@@ -113,14 +113,20 @@ function main() {
       process.exit(1)
     }
 
-    const destPath = resolveDestination(process.cwd(), found, target)
-    if (fs.existsSync(destPath) && !force) {
-      console.error(`目标文件已存在: ${path.relative(process.cwd(), destPath)}（如需覆盖请加 --force）`)
+    const bundle = path.resolve(CATALOG_DIR, '..', 'bundles', found.id)
+    const companions = fs.existsSync(bundle) ? fs.readdirSync(bundle) : []
+    const destPath = target === 'cursor' && companions.length
+      ? path.join(process.cwd(), '.cursor', 'rules', found.slug, 'SKILL.md')
+      : resolveDestination(process.cwd(), found, target)
+    const files = [[srcPath, destPath], ...companions.map(name => [path.join(bundle, name), path.join(path.dirname(destPath), name)])]
+    const conflict = files.find(([, dest]) => fs.existsSync(dest))
+    if (conflict && !force) {
+      console.error(`目标文件已存在: ${path.relative(process.cwd(), conflict[1])}（如需覆盖请加 --force）`)
       process.exit(1)
     }
 
     fs.mkdirSync(path.dirname(destPath), { recursive: true })
-    fs.copyFileSync(srcPath, destPath)
+    for (const [source, destination] of files) fs.copyFileSync(source, destination)
 
     console.log(`✓ 已导入 [${found.type.toUpperCase()}] ${found.title}`)
     console.log(`  写入路径: ${path.relative(process.cwd(), destPath)}`)

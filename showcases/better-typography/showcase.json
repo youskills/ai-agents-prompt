@@ -1,0 +1,15 @@
+{
+  "repo": "jakubkrehel/skills",
+  "ref": "185cb53a3035d48212cb9b553770400c89e249f3",
+  "file": "skills/better-typography/SKILL.md",
+  "type": "skill",
+  "focus": "typography",
+  "title": "Better Typography · 网页排版校样",
+  "description": "用同一张唱片封套和内页对照标题层级、正文行长、行距与数字对齐，检查桌面和手机上的阅读节奏。",
+  "tags": ["web-design", "typography", "responsive-design"],
+  "case_title": "Counterform · 唱片封套与内页校样",
+  "model": "Codex CLI",
+  "interaction": "切换 Original / Refined 对照标题、行高与时间码，拖动 Reading measure 改变正文换行。",
+  "verification_note": "Chromium 桌面 1440px 与手机 390px 已检查排版切换、键盘调节、锚点及横向溢出。",
+  "variables": "标题字形与字距、正文 34–75ch、行高和等宽数字。"
+}
