@@ -13,12 +13,23 @@
   ],
   "case_title": "Frame Shift · 独立影展排片手册",
   "model": "Codex CLI",
-  "interaction": "按片长筛选场次，用键盘加入或移除片单，观察实时计数、空状态和焦点恢复。切换「丝印海报」和「黑盒影院」保留选择。",
+  "interaction": "按片长筛选场次，用键盘加入或移除片单，观察实时计数、空状态和焦点恢复。切换「丝印海报」和「黑盒影院」保留选择。 锐角丝印镜头海报、胶片齿孔、夜海宽银幕与可筛选的场次表。",
   "variables": "丝印海报 / 黑盒影院",
   "verification_note": "桌面及手机 Chromium 验证两种行业风格、键盘操作、业务状态与横向溢出。",
   "styles": [
     "Vibrant & Block-based",
     "Dark Mode (OLED)"
   ],
-  "style_reference": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/README.zh.md"
+  "style_reference": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/README.zh.md",
+  "project_design": {
+    "revision": "9ea32acb021f2a8cc1389cc941f9219c75d16e8e",
+    "query": "independent film festival cinema",
+    "variance": 8,
+    "density": 3,
+    "suggested_layout": "Funnel (3-Step Conversion)",
+    "suggested_style": "Brutalism",
+    "style_query": "Neo Brutalism",
+    "selected_style_id": "brutalism",
+    "application": "锐角丝印镜头海报、胶片齿孔、夜海宽银幕与可筛选的场次表。"
+  }
 }

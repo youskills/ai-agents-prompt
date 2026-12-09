@@ -12,9 +12,18 @@ dialog{border:1px solid var(--ink);border-radius:12px;width:min(620px,calc(100% 
 
 body{background:radial-gradient(#89988d55 .9px,transparent 1px) 0 0/14px 14px,#ebeee7}.hero{background:linear-gradient(115deg,#123f36,#205d49);border-radius:6px;border-left:6px solid #99c76f}.panel{background:#fafbf6;border:1px solid #bdc8bb;padding:16px}.columns aside{border-radius:5px;border-top:4px solid #456f58}.filters button{border-radius:4px}
 html[data-skin=alt] body{--ink:#29201b;--pine:#683829;background:repeating-linear-gradient(#84652f0c 0 1px,transparent 1px 4px),#f7eedc}html[data-skin=alt] header{background:#f5ead4;color:#392719;border-bottom:3px double #5b4738}html[data-skin=alt] .hero{background:#f4e5ca;color:#362419;border:0;border-block:3px double #72563e;border-radius:0;padding-block:22px}html[data-skin=alt] .hero h1{font-family:Georgia,'Microsoft YaHei',serif}html[data-skin=alt] .hero :is(p,.kicker,.legend,.graph strong){color:#643c29}html[data-skin=alt] .panel{background:#fff9ea;border:0;border-top:2px solid #533e2c}html[data-skin=alt] .columns aside{background:#edddc3;border:1px solid #aa9071}html[data-skin=alt] .filters button{border-radius:22px}html[data-skin=alt] summary{min-height:78px}
+body{--ink:#182842;--pine:#1649ac;--open:#7bacff;--closed:#9eddd1;--stale:#ffc078;background:linear-gradient(90deg,#364e6a09 1px,transparent 1px) 0 0/32px 32px,#eef2f6}
+header{background:#172943}.hero{background:#193457;color:#f3f7ff;border:0;border-radius:0;align-items:start}.hero h1{font-weight:850}.hero .graph strong{color:#c8deff;font-family:ui-monospace,monospace}.graph .segments{gap:3px}.graph .segments i{height:7px}.hero .kicker,.hero p,.hero .legend{color:#deebff}
+.activity{grid-column:1/-1;margin:0;border-top:1px solid #7c94af;padding-top:10px}.activity figcaption,.axis{font:12px/1.5 ui-monospace,monospace}.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;height:52px;align-items:end;background:repeating-linear-gradient(0deg,#c3d3df24 0 1px,transparent 1px 17px)}.hours i{height:calc(2px + var(--events)*15px);background:#92bcff}.axis{display:flex;justify-content:space-between;margin-top:4px}
+.panel{background:#fff}.columns aside{border-top-color:#27579e}.meta,.spec b{font-variant-numeric:tabular-nums}.filters button{cursor:pointer}
+@media(min-width:980px){html:not([data-skin=alt]) .columns .panel{display:grid;grid-template-columns:155px minmax(0,1fr);grid-template-rows:auto 1fr;gap:12px 20px}html:not([data-skin=alt]) .panel>.row{grid-column:1/-1}html:not([data-skin=alt]) .filters{display:flex;flex-direction:column;align-self:start;gap:6px}html:not([data-skin=alt]) .filters button{width:100%;display:flex;align-items:center;justify-content:space-between}#issues{min-width:0}}
+html[data-skin=alt] .hero{grid-template-columns:1fr auto;align-items:center;text-align:left;background:transparent;color:#312820;padding-inline:0}html[data-skin=alt] .hero h1{font:900 clamp(38px,6.5vw,92px)/1.08 'Noto Serif CJK SC','Songti SC',serif;letter-spacing:-.08em}html[data-skin=alt] .graph{padding:0 18px;border-left:1px solid #9c8473}html[data-skin=alt] .activity{border-top:1px solid #a39078}html[data-skin=alt] .hours{height:35px;background:repeating-linear-gradient(0deg,#50342120 0 1px,transparent 1px 12px)}html[data-skin=alt] .hours i{background:#76503c;height:calc(2px + var(--events)*10px)}html[data-skin=alt] .columns aside{background:transparent;border:0;border-block:3px double #634f3d}html[data-skin=alt] #issues .subject{font-family:'Noto Serif CJK SC','Songti SC',serif}
+@media(max-width:760px){.hours{gap:2px;height:40px}.hours i{height:calc(2px + var(--events)*11px)}html[data-skin=alt] .hero{grid-template-columns:1fr}html[data-skin=alt] .graph{padding:8px 0;border-left:none}.columns .panel{order:0}.columns aside{order:1}}
+
 </style>
 <header><div><span class="logo"><i class="mark" aria-hidden="true"></i>Issue Desk</span><small>microsoft / vscode</small></div></header><div class="skinbar"><label>工作台风格 <select id="site-style"><option value="default">工单控制台</option><option value="alt">晨报简版</option></select></label></div>
-<main><section class="hero"><div><div class="kicker">WEDNESDAY · 09 DEC 2026</div><h1>工作日议题日报</h1><p>12 月 8 日 08:00 — 12 月 9 日 08:00 UTC</p></div><div class="graph"><div><strong id="total"></strong><span>条样本</span></div><div class="segments" id="segments" aria-hidden="true"></div><div id="legend" class="legend"></div></div></section>
+<main><section class="hero"><div><div class="kicker">WEDNESDAY · 09 DEC 2026</div><h1>工作日议题日报</h1><p>12 月 8 日 08:00 — 12 月 9 日 08:00 UTC</p></div><div class="graph"><div><strong id="total"></strong><span>条样本</span></div><div class="segments" id="segments" aria-hidden="true"></div><div id="legend" class="legend"></div></div>
+<figure class="activity"><figcaption>24 小时活动 · <span id="activity-total"></span></figcaption><div class="hours" aria-hidden="true"></div><div class="axis"><span>08:00 UTC</span><span>20:00</span><span>08:00 UTC</span></div></figure></section>
 <div class="columns"><section class="panel"><div class="row"><h2>议题队列</h2><small id="visible" role="status"></small></div><div class="filters" role="group" aria-label="筛选议题"></div><div id="issues"></div></section>
 <aside><h2>生成日报</h2><p>将本期议题按状态整理为一份可复制的 Markdown 草稿。</p><div class="spec"><span>触发频率</span><b>每个工作日</b><span>标签</span><b class="mono">report</b><span>标题前缀</span><b class="mono">[daily-report]</b></div><label class="check"><input id="include" type="checkbox" checked>纳入待跟进议题</label><button class="primary" id="generate">生成 Markdown 草稿 ↗</button><p class="foot">预览使用公开快照，仅在浏览器生成草稿。</p></aside></div>
 <p class="source">数据来源：GitHub · microsoft/vscode 公开议题选样。本期将超过 30 天没有更新的开放议题列为待跟进。</p></main>
@@ -96,4 +105,21 @@ document.querySelector('#generate').addEventListener('click', () => {
 });
 document.querySelector('#close').addEventListener('click', () => dialog.close());
 document.querySelector('#select').addEventListener('click', () => dialog.querySelector('textarea').select());
+// 以快照结束时间回推 24 个小时，按真实创建、关闭时间累计本期事件。
+const hourlyCounts = Array(24).fill(0);
+const windowEnd = Date.parse(snapshot);
+for (const issue of records) {
+  for (const stamp of [issue.created,issue.closed]) {
+    const elapsed = windowEnd - Date.parse(stamp);
+    if (elapsed >= 0 && elapsed < 86400000) hourlyCounts[Math.max(0,23-Math.floor(elapsed/3600000))]++;
+  }
+}
+const hourPlot = document.querySelector('.hours');
+for (const count of hourlyCounts) {
+  const bar = element('i','');
+  bar.style.setProperty('--events',count);
+  hourPlot.append(bar);
+}
+document.querySelector('#activity-total').textContent=`${hourlyCounts.reduce((total,count)=>total+count,0)} 次创建或关闭`;
+
 </script></html>

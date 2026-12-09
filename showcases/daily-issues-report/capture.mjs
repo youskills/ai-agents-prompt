@@ -16,6 +16,8 @@ try {
     await checkStyle(page)
     await page.locator('#site-style').selectOption('alt')
     assert.equal(await page.title(), 'Issue Desk · 工作日议题日报')
+    assert.equal(await page.locator('.hours i').count(), 24)
+    assert.equal(await page.locator('#activity-total').innerText(), '6 次创建或关闭')
     for (const [category, count] of [['新增', 3], ['已关闭', 3], ['待跟进', 2], ['全部', 8]]) {
       await page.getByRole('button', { name: new RegExp(category) }).click()
       assert.equal(await page.locator('details').count(), count)

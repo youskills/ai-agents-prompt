@@ -6,7 +6,21 @@
 body{background:repeating-linear-gradient(0deg,#987b4110 0 1px,transparent 1px 4px),#f5f0dd}.ticket{border-radius:12px}.pane{border-radius:6px}
 html[data-skin=alt] body{background:linear-gradient(#1c3234 1px,transparent 1px) 0 0/100% 28px,#0c171c;color:#edf2dd}html[data-skin=alt] header{background:#101e25}html[data-skin=alt] .ticket,html[data-skin=alt] .pane{background:#192a2e;color:#f5f2d9;border:1px solid #557775;border-radius:0;box-shadow:none}html[data-skin=alt] .map{background:radial-gradient(#51918a55 1.2px,transparent 2px) 0 0/9px 9px,#18333a}html[data-skin=alt] .map h1,html[data-skin=alt] .stub strong{color:#ffd477;font-family:system-ui}html[data-skin=alt] .stub i{background:repeating-linear-gradient(90deg,#abbda7 0 3px,transparent 3px 6px)}html[data-skin=alt] .routes label:has(:checked){color:#102523;background:#fbd17b}html[data-skin=alt] .fine,html[data-skin=alt] .error{color:#ffe0aa}html[data-skin=alt] button{background:#ffcf73;color:#152b29}
 @media(min-width:741px){html[data-skin=alt] .ticket{grid-template-columns:1fr 2fr}html[data-skin=alt] .stub{order:-1;border:0;border-right:2px dotted #748c87}}
-</style><body><a class="skip" href="#booking">跳至订座</a><header><div class="mast"><b>Alpine Line</b><small>山线铁路 · 席位预览</small></div></header><div class="skinbar"><label>线路风格 <select id="site-style"><option value="default">山线纸票</option><option value="alt">夜班站牌</option></select></label></div><main><section class="ticket"><div class="map"><small>ALPINE LOCAL / 山间慢车</small><h1>穿过山口。</h1><div class="line"><b>松谷</b><span>● ━ ● ━ ●</span><b>云岭</b></div><small>沿线停靠 · 石桥 / 风口</small></div><div class="stub"><small>当班车次</small><strong>AL 207</strong><span>09:10 发车 · 11:35 抵达</span><i aria-hidden="true"></i></div></section><form id="booking" class="booking" novalidate><div class="pane"><h2>选择席位</h2><fieldset><legend>席位偏好</legend><div class="routes"><label><input name="seat" type="radio" value="靠窗" checked>靠窗</label><label><input name="seat" type="radio" value="靠过道">靠过道</label><label><input name="seat" type="radio" value="轮椅空间">轮椅空间</label></div></fieldset><p class="summary" role="status"></p></div><div class="pane"><label class="name">乘客姓名<input id="passenger" autocomplete="name" required aria-describedby="error" placeholder="填写用于车票预览的名字"></label><p id="error" class="error" role="alert"></p><button>生成乘车凭据</button><p class="result" role="status"></p></div></form><p class="fine">交互样例，仅生成本地凭据。</p></main>
+.ticket {overflow:hidden;box-shadow:0 8px 0 -3px #d0bf94,0 12px 32px #1837321f}
+.map {isolation:isolate;display:flex;flex-direction:column;align-items:start;justify-content:space-between;min-height:clamp(330px,32vw,470px);padding:clamp(24px,3vw,48px);background:#f5e5bd}
+.mountains {position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+.map h1 {color:#12362e;font-weight:900;letter-spacing:-.09em;margin:.3em 0 auto;text-shadow:0 1px #fff6}
+.map .line,.map>small:last-child {background:#fff4d9;color:#153c34;padding:5px 12px;border:0}
+.map .line {margin:22px 0 1px;gap:12px}.stub strong {font:850 clamp(32px,4.2vw,66px)/1 system-ui;letter-spacing:-.07em}.stub i{max-width:220px}
+.night-route {display:none}.stub small {text-transform:uppercase}.routes label {cursor:pointer}
+html[data-skin=alt] .map {justify-content:start;background:radial-gradient(#345052 1px,transparent 1.5px) 0 0/6px 6px,#112329}
+html[data-skin=alt] .mountains,html[data-skin=alt] .map .line {display:none}
+html[data-skin=alt] .night-route {display:flex;align-items:start;align-self:stretch;margin:auto 0 10px;padding:0;list-style:none}
+.night-route li {flex:1;position:relative;padding:20px 0 0;font-weight:750}.night-route li::before{content:'';position:absolute;top:3px;left:0;width:100%;height:4px;background:#fac768}.night-route li:last-child::before{width:0}.night-route li::after{content:'';position:absolute;top:-2px;left:0;width:10px;height:10px;border:3px solid #fac768;border-radius:50%;background:#112329}
+html[data-skin=alt] .map>small:last-child{color:#cbddd4;background:transparent;padding:0}
+@media(max-width:740px){.map{min-height:323px}.stub strong{font-size:30px}.ticket{margin-top:12px}.stub i{max-width:none}}
+
+</style><body><a class="skip" href="#booking">跳至订座</a><header><div class="mast"><b>Alpine Line</b><small>山线铁路 · 席位预览</small></div></header><div class="skinbar"><label>线路风格 <select id="site-style"><option value="default">山线纸票</option><option value="alt">夜班站牌</option></select></label></div><main><section class="ticket"><div class="map"><canvas class="mountains" aria-hidden="true"></canvas><small>ALPINE LOCAL / 山间慢车</small><h1>穿过山口。</h1><div class="line"><b>松谷</b><span>● ━ ● ━ ●</span><b>云岭</b></div><ol class="night-route" aria-label="运行方向"><li>松谷</li><li>石桥</li><li>风口</li><li>云岭</li></ol><small>沿线停靠 · 石桥 / 风口</small></div><div class="stub"><small>当班车次</small><strong>AL 207</strong><span>09:10 发车 · 11:35 抵达</span><i aria-hidden="true"></i></div></section><form id="booking" class="booking" novalidate><div class="pane"><h2>选择席位</h2><fieldset><legend>席位偏好</legend><div class="routes"><label><input name="seat" type="radio" value="靠窗" checked>靠窗</label><label><input name="seat" type="radio" value="靠过道">靠过道</label><label><input name="seat" type="radio" value="轮椅空间">轮椅空间</label></div></fieldset><p class="summary" role="status"></p></div><div class="pane"><label class="name">乘客姓名<input id="passenger" autocomplete="name" required aria-describedby="error" placeholder="填写用于车票预览的名字"></label><p id="error" class="error" role="alert"></p><button>生成乘车凭据</button><p class="result" role="status"></p></div></form><p class="fine">交互样例，仅生成本地凭据。</p></main>
 <script>
 // 仅切换当前案例的视觉框架，保留表单、选中项与键盘焦点。
 document.querySelector('#site-style').addEventListener('change', event => { document.documentElement.dataset.skin = event.target.value; });
@@ -16,4 +30,32 @@ function updateSeat(){ document.querySelector('.summary').textContent='已选：
 form.addEventListener('change',updateSeat);updateSeat();
 passenger.addEventListener('input',()=>{error.textContent='';passenger.removeAttribute('aria-invalid');result.textContent='';});
 form.addEventListener('submit',event=>{event.preventDefault();if(!passenger.value.trim()){error.textContent='请填写乘客姓名，再生成凭据。';passenger.setAttribute('aria-invalid','true');passenger.focus();return;}result.textContent=`${passenger.value.trim()} · AL 207 · ${form.elements.seat.value} · 09:10 松谷出发`;});
+// 用固定坐标绘制本线路的旅行版画，缩放时保留山脊、铁路桥和车厢的相对位置。
+function drawAlpinePrint() {
+  const canvas = document.querySelector('.mountains');
+  const ctx = canvas.getContext('2d');
+  const width = 1000, height = 500;
+  canvas.width = width; canvas.height = height;
+  ctx.fillStyle = '#f5e5bd'; ctx.fillRect(0,0,width,height);
+  ctx.fillStyle = '#e78a49'; ctx.beginPath(); ctx.arc(785,113,69,0,Math.PI*2); ctx.fill();
+  const ridges = [
+    ['#a6b9a3',[[0,310],[130,248],[224,275],[360,160],[418,204],[513,142],[575,190],[702,58],[757,122],[817,93],[1000,262]]],
+    ['#799c91',[[0,334],[132,263],[213,296],[310,255],[392,278],[540,182],[593,211],[695,103],[738,164],[793,137],[899,249],[1000,220]]],
+    ['#426f6c',[[0,355],[156,283],[274,351],[374,292],[495,355],[605,250],[659,279],[747,196],[820,265],[904,174],[1000,251]]],
+    ['#204e50',[[0,381],[125,337],[252,376],[369,323],[494,377],[619,312],[744,348],[865,263],[1000,302]]]
+  ];
+  for (const [ink,points] of ridges) {
+    ctx.beginPath(); ctx.moveTo(0,height);
+    for (const [x,y] of points) ctx.lineTo(x,y);
+    ctx.lineTo(width,height);ctx.closePath();ctx.fillStyle=ink;ctx.fill();
+    ctx.save();ctx.clip();ctx.strokeStyle='#f5e5bd35';ctx.lineWidth=1;
+    for(let x=-height;x<width;x+=8){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+height*.7,height);ctx.stroke()}
+    ctx.restore();
+  }
+  ctx.fillStyle='#183f3c';ctx.fillRect(0,346,width,9);
+  for(let x=0;x<width;x+=86){ctx.beginPath();ctx.moveTo(x,354);ctx.lineTo(x+86,354);ctx.lineTo(x+86,460);ctx.lineTo(x+77,460);ctx.lineTo(x+77,410);ctx.arc(x+43,410,34,0,Math.PI,true);ctx.lineTo(x+9,460);ctx.lineTo(x,460);ctx.fill()}
+  for(let x=650;x<850;x+=40){ctx.fillStyle='#cb542e';ctx.fillRect(x,332,38,13);ctx.fillStyle='#ffe3a1';for(let windowX=x+3;windowX<x+35;windowX+=7)ctx.fillRect(windowX,335,5,4)}
+}
+drawAlpinePrint();
+
 </script></body></html>

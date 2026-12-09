@@ -13,12 +13,23 @@
   ],
   "case_title": "Issue Desk · 从议题队列到工作日日报",
   "model": "Codex CLI",
-  "interaction": "筛选三类议题、展开查看原始标题与时间，选择是否纳入待跟进项，生成 Markdown 日报草稿；可在「工单控制台」与「晨报简版」之间切换整页风格。",
+  "interaction": "筛选三类议题、展开查看原始标题与时间，选择是否纳入待跟进项，生成 Markdown 日报草稿；可在「工单控制台」与「晨报简版」之间切换整页风格。 控制台侧栏、按时间戳计算的 24 小时活动柱图、晨报版头和版心。",
   "variables": "8 条 VS Code 公开样本，24 小时窗口；本案例用 30 天未更新作为待跟进阈值。",
   "verification_note": "桌面及手机 Chromium 已验证三类筛选、键盘展开、草稿内容、标题前缀和标签；未触发 GitHub 定时任务。",
   "style_reference": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/README.zh.md",
   "styles": [
     "Data-Dense Dashboard",
     "Minimalism & Swiss Style"
-  ]
+  ],
+  "project_design": {
+    "revision": "9ea32acb021f2a8cc1389cc941f9219c75d16e8e",
+    "query": "issue tracker operations dashboard",
+    "variance": 5,
+    "density": 8,
+    "suggested_layout": "App Shell (Sidebar + Filterable Data Table + Detail Panel)",
+    "suggested_style": "Minimalism & Swiss Style",
+    "style_query": "Data-Dense Dashboard",
+    "selected_style_id": "data-dense-dashboard",
+    "application": "控制台侧栏、按时间戳计算的 24 小时活动柱图、晨报版头和版心。"
+  }
 }

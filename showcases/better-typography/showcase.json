@@ -13,12 +13,23 @@
   ],
   "case_title": "Counterform · 唱片封套与内页校样",
   "model": "Codex CLI",
-  "interaction": "切换 Original / Refined 对照标题、行高与时间码，拖动 Reading measure 改变正文换行；可在「Screen print」与「Studio archive」之间切换整页风格。",
+  "interaction": "切换 Original / Refined 对照标题、行高与时间码，拖动 Reading measure 改变正文换行；可在「Screen print」与「Studio archive」之间切换整页风格。 高饱和封套、压纹唱片、联动字形校样和档案纸套。",
   "verification_note": "Chromium 桌面 1440px 与手机 390px 已检查排版切换、键盘调节、锚点及横向溢出。",
   "variables": "标题字形与字距、正文 34–75ch、行高和等宽数字。",
   "style_reference": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/README.zh.md",
   "styles": [
     "Brutalism",
     "Minimalism & Swiss Style"
-  ]
+  ],
+  "project_design": {
+    "revision": "9ea32acb021f2a8cc1389cc941f9219c75d16e8e",
+    "query": "music festival vinyl editorial",
+    "variance": 8,
+    "density": 4,
+    "suggested_layout": "Hero + Features + CTA",
+    "suggested_style": "Brutalism",
+    "style_query": "Swiss Modernism 2.0",
+    "selected_style_id": "swiss-modernism-2-0",
+    "application": "高饱和封套、压纹唱片、联动字形校样和档案纸套。"
+  }
 }

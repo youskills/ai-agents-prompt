@@ -13,12 +13,23 @@
   ],
   "case_title": "山线车票 · 两种线路视觉",
   "model": "Codex CLI",
-  "interaction": "通过跳转链接、原生席位单选、错误反馈与焦点恢复完成乘车凭据预览。切换「山线纸票」和「夜班站牌」保留选择。",
+  "interaction": "通过跳转链接、原生席位单选、错误反馈与焦点恢复完成乘车凭据预览。切换「山线纸票」和「夜班站牌」保留选择。 旅行版画与票根、夜班四站线路图、可键盘填写的实名席位预览。",
   "variables": "山线纸票 / 夜班站牌",
   "verification_note": "桌面及手机 Chromium 验证两种行业风格、键盘操作、业务状态与横向溢出。",
   "styles": [
     "Skeuomorphism",
     "Dark Mode (OLED)"
   ],
-  "style_reference": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/README.zh.md"
+  "style_reference": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/README.zh.md",
+  "project_design": {
+    "revision": "9ea32acb021f2a8cc1389cc941f9219c75d16e8e",
+    "query": "railway travel booking accessible",
+    "variance": 6,
+    "density": 4,
+    "suggested_layout": "Funnel (3-Step Conversion)",
+    "suggested_style": "Minimalism & Swiss Style",
+    "style_query": "Skeuomorphism",
+    "selected_style_id": "skeuomorphism",
+    "application": "旅行版画与票根、夜班四站线路图、可键盘填写的实名席位预览。"
+  }
 }

@@ -3,6 +3,10 @@ import { captureSite } from '../capture-site.mjs'
 
 await captureSite(import.meta.url, async page => {
   await page.locator('.frame img').evaluate(img => img.decode())
+  const sample = page.locator('#pigment')
+  assert.match(await sample.innerText(), /云层 #[0-9A-F]{6}/)
+  await page.getByRole('button', { name: '切换笔触' }).press('Enter')
+  assert.match(await sample.innerText(), /柏树 #[0-9A-F]{6}/)
   const walls = new Set()
   for (const name of ['陶土', '苔绿', '岩蓝']) {
     const button = page.getByRole('button', { name })

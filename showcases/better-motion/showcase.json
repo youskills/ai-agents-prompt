@@ -13,7 +13,7 @@
   ],
   "case_title": "Periapsis · 卡西尼行星观测台",
   "model": "Codex CLI",
-  "interaction": "切换土星与木星，观察位移和淡入，再开启减弱动态对照同一操作；可在「轨道遥测」与「极光穹顶」之间切换整页风格。",
+  "interaction": "切换土星与木星，观察位移和淡入，再开启减弱动态对照同一操作；可在「轨道遥测」与「极光穹顶」之间切换整页风格。 以影像为主的观测取景器、随目标改变的方位点和替代风格的穹顶弧光。",
   "variables": "按压缩放 0.96、150ms；切换位移 16px；减弱动态时直接换图。",
   "verification_note": "桌面及手机 Chromium 验证影像解码、键盘换星、记录同步、系统及手动减弱动态与无横向溢出。",
   "inspiration": "https://science.nasa.gov/eyes/",
@@ -25,5 +25,16 @@
   "styles": [
     "HUD / Sci-Fi FUI",
     "Aurora UI"
-  ]
+  ],
+  "project_design": {
+    "revision": "9ea32acb021f2a8cc1389cc941f9219c75d16e8e",
+    "query": "space exploration science observatory",
+    "variance": 7,
+    "density": 4,
+    "suggested_layout": "Hero-Centric Design",
+    "suggested_style": "Vibrant & Block-based",
+    "style_query": "HUD Sci-Fi FUI",
+    "selected_style_id": "hud-sci-fi-fui",
+    "application": "以影像为主的观测取景器、随目标改变的方位点和替代风格的穹顶弧光。"
+  }
 }

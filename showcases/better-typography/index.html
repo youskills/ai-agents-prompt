@@ -49,6 +49,16 @@ footer { padding-block: 24px; border-top: 1px solid var(--rule); font-size: 11px
 body{background:repeating-linear-gradient(0deg,#30261908 0 1px,transparent 1px 4px),var(--paper)}.workspace{box-shadow:6px 6px var(--ink)}.poster{border-bottom:8px solid #f8ad78}.panel{background:#f5efde}.choices{box-shadow:3px 3px var(--ink)}
 html[data-skin=alt] body{--paper:#e7eceb;--print:#253c42;--signal:#b3d5ca;background:linear-gradient(#566a6d15 1px,transparent 1px) 0 0/100% 24px,var(--paper)}html[data-skin=alt] .workspace{box-shadow:none;border:0;gap:15px}html[data-skin=alt] .panel{background:#fff;border-top:5px solid #253c42}html[data-skin=alt] .poster{border-bottom:0;border-radius:3px}html[data-skin=alt] .record{right:-14%;width:66%;top:-9%}html[data-skin=alt] .choices{box-shadow:none;border-radius:8px;overflow:hidden}html[data-skin=alt] header{border-bottom:3px double var(--ink)}
 @media(min-width:761px){html[data-skin=alt] .workspace{grid-template-columns:minmax(260px,1fr) minmax(0,1.9fr)}html[data-skin=alt] .panel{order:-1}}
+:root{--print:#ed488f;--signal:#1c1b23}.poster{background:linear-gradient(120deg,#fd82a4,var(--print) 49%,#ce346e);color:#18171b;min-height:clamp(480px,44vw,650px)}
+.poster h1{position:relative;letter-spacing:-.09em;font-size:clamp(84px,10vw,155px);-webkit-text-stroke:0;text-shadow:2px 2px #fda5bf}.poster .label{color:#19181d;background:#ffa9c3;padding:4px 8px}.poster .bar{border-top:2px solid #201b27}.record{right:-22%;top:9%;width:75%;background:repeating-radial-gradient(circle,transparent 0 2px,#a0a0aa44 2.6px 3.5px),conic-gradient(from 30deg,#14141a,#56545c 32deg,#17171c 70deg,#24242c 154deg,#69636a 193deg,#111116 244deg,#18181e);box-shadow:0 0 0 3px #17171c,0 8px 14px #27132055}
+.record::after{inset:33%;background:radial-gradient(circle,#19181b 0 4%,#ffd251 5% 53%,#18181b 54% 55%,#ffd251 56%);border:1px solid #15151b}
+.specimen{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;border-block:1px solid #736d69;padding:8px 0;color:#222}.specimen b{font:400 48px/.98 Georgia,serif;letter-spacing:-.08em}.specimen span{font:13px/1.8 ui-monospace,monospace;letter-spacing:.12em;background:repeating-linear-gradient(90deg,#554c47 0 1px,transparent 1px 10px) left bottom/100% 4px no-repeat;padding-bottom:6px}.raw .specimen b{font-family:Arial,sans-serif;letter-spacing:0}.raw .poster h1{font-family:Arial,sans-serif}
+html[data-skin=alt] .poster{background:repeating-linear-gradient(0deg,#c5beb32a 0 1px,transparent 1px 5px),#dfded0;color:#212d2a;border:8px solid #d0cec2}.record:before{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #1117}html[data-skin=alt] .record{width:58%;top:13%;right:-16%;background:repeating-radial-gradient(circle,transparent 0 3px,#7e88884a 4px 5px),conic-gradient(#212e2c,#778078,#253331 88deg,#121e1c 230deg,#50645a 280deg,#212e2c)}html[data-skin=alt] .record:after{background:radial-gradient(circle,#213c34 0 5%,#b5d4bc 6% 100%)}html[data-skin=alt] .poster h1{text-shadow:none;color:#21332f;background:#deded0e8;width:fit-content;padding-right:.12em}html[data-skin=alt] .poster .label{background:#ededdf;color:#162520}
+@media(max-width:760px){.poster{min-height:400px}.poster h1{font-size:90px}.record{right:-24%;top:23%}.panel{gap:14px}}
+
+.poster .record{z-index:-2}
+html:not([data-skin=alt]) .poster::before{content:'';position:absolute;inset:0 38% 0 0;z-index:-1;background:linear-gradient(115deg,#ff97b5,#f55393 78%,#ec4584);border-right:1px solid #9e345f;box-shadow:5px 0 8px #30132954}
+html:not([data-skin=alt]) .poster h1 em{background:#f65a96;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 </style>
 <header><span class="brand"><i aria-hidden="true"></i>Counterform</span><a class="label" href="#reading">Reading proof ↓</a></header><div class="skinbar"><label>Sleeve style <select id="site-style"><option value="default">Screen print</option><option value="alt">Studio archive</option></select></label></div>
 <main>
@@ -61,6 +71,7 @@ html[data-skin=alt] body{--paper:#e7eceb;--print:#253c42;--signal:#b3d5ca;backgr
     <aside class="panel" aria-labelledby="controls"><div><h2 id="controls">Type controls</h2><p>Compare two settings on the same sleeve and reading proof.</p></div>
       <fieldset><legend class="label">Typesetting</legend><div class="choices"><button id="original" aria-pressed="false">Original</button><button id="refined" aria-pressed="true">Refined</button></div></fieldset>
       <div><label class="label" for="measure">Reading measure · <output id="value" for="measure">66 ch</output></label><input id="measure" type="range" min="34" max="75" value="66"><div class="scale"><span>Narrow</span><span>Wide</span></div></div>
+      <div class="specimen" aria-hidden="true"><b>Aa</b><span>0123456789</span></div>
       <p role="status" id="state">Serif display, relaxed leading and aligned timecodes.</p>
     </aside>
   </div>
