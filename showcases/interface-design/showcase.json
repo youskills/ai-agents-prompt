@@ -1,0 +1,35 @@
+{
+  "repo": "Dammyjay93/interface-design",
+  "ref": "2f9be3206855bcb2d1d0af262c8bae25cba6658d",
+  "file": ".claude/skills/interface-design/SKILL.md",
+  "type": "skill",
+  "focus": "design-system",
+  "title": "Interface Design · 港口泊位与潮汐调度台",
+  "description": "用语义化设计 Token、单一潮位视觉焦点、像素级密度切换与泊位队列复核演示产品级工作台界面。",
+  "tags": [
+    "港口调度",
+    "design-system",
+    "web-design"
+  ],
+  "case_title": "Port Ledger · 港口泊位与潮汐调度台",
+  "model": "Gemini 3.1 Pro",
+  "interaction": "按放行状态筛选船舶队列，切换紧凑值守（12px）与宽松复核（20px）密度，选中船舶比对主航道潮位余量并签发靠泊指令或退回候潮；切换「海图蓝晒」与「夜航雷达」保留当前筛选、密度与指令状态。",
+  "variables": "海图蓝晒 / 夜航雷达",
+  "verification_note": "桌面及手机 Chromium 验证两种行业风格、键盘操作、密度切换、潮位绘图、指令状态与横向溢出。",
+  "styles": [
+    "Minimalism & Swiss Style",
+    "Dark Mode (OLED)"
+  ],
+  "style_reference": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/README.zh.md",
+  "project_design": {
+    "revision": "9ea32acb021f2a8cc1389cc941f9219c75d16e8e",
+    "query": "maritime harbor dispatch operations dashboard",
+    "variance": 5,
+    "density": 7,
+    "suggested_layout": "App Shell (Sidebar + Filterable Data Table + Detail Panel)",
+    "suggested_style": "Minimalism & Swiss Style",
+    "style_query": "Swiss Style",
+    "selected_style_id": "minimalism-and-swiss-style",
+    "application": "海图网格与夜航雷达双风格、12小时潮位与吃水余量曲线、主航道水深单一视觉焦点、像素级密度切换与可筛选泊位放行台。"
+  }
+}

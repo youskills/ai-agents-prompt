@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="default" data-density="compact">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Port Ledger · 港口泊位与潮汐调度台</title>
+<style>
+  :root {
+    --chart-paper: #f8fafc;
+    --chart-surface: #ffffff;
+    --chart-muted: #e9eff8;
+    --chart-ink: #1e293b;
+    --chart-sub: #475569;
+    --chart-rule: #cbd5e1;
+    --chart-primary: #1d4ed8;
+    --chart-on-primary: #ffffff;
+    --chart-signal: #c2410c;
+    --chart-ok: #15803d;
+    --chart-ok-bg: #dcfce7;
+    --chart-wait: #9a3412;
+    --chart-wait-bg: #ffedd5;
+    --chart-hold: #475569;
+    --chart-hold-bg: #e2e8f0;
+    --focus-ring: #ea580c;
+    --cell-pad: 12px;
+    --panel-pad: 18px;
+    --radius: 2px;
+  }
+  html[data-density="airy"] {
+    --cell-pad: 20px;
+    --panel-pad: 26px;
+  }
+  html[data-skin="alt"] {
+    --chart-paper: #08121a;
+    --chart-surface: #0f1d28;
+    --chart-muted: #162938;
+    --chart-ink: #e6f1f8;
+    --chart-sub: #9cb4c7;
+    --chart-rule: #254156;
+    --chart-primary: #38bdf8;
+    --chart-on-primary: #06131c;
+    --chart-signal: #f59e0b;
+    --chart-ok: #4ade80;
+    --chart-ok-bg: #0c2f24;
+    --chart-wait: #fbbf24;
+    --chart-wait-bg: #36250b;
+    --chart-hold: #cbd5e1;
+    --chart-hold-bg: #1e3345;
+    --focus-ring: #fbbf24;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 15px/1.5 system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    color: var(--chart-ink);
+    background-color: var(--chart-paper);
+    background-image:
+      linear-gradient(to right, rgba(37, 99, 235, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(37, 99, 235, 0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  html[data-skin="alt"] body {
+    background-image:
+      repeating-radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.09) 0 1px, transparent 1px 44px),
+      linear-gradient(180deg, #071018 0%, #0b1924 100%);
+    background-size: auto;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .skip {
+    position: absolute;
+    left: 12px;
+    top: -120px;
+    background: var(--chart-primary);
+    color: var(--chart-on-primary);
+    padding: 10px 14px;
+    text-decoration: none;
+    font-weight: 600;
+    z-index: 20;
+  }
+  .skip:focus { top: 8px; }
+  header {
+    background: var(--chart-surface);
+    border-bottom: 2px solid var(--chart-ink);
+  }
+  html[data-skin="alt"] header {
+    border-bottom: 1px solid var(--chart-rule);
+  }
+  .wrap {
+    width: min(1240px, 94%);
+    margin: 0 auto;
+  }
+  .mast {
+    min-height: 68px;
+    padding: 10px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand svg {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    color: var(--chart-primary);
+  }
+  .brand strong {
+    display: block;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+  .brand span {
+    display: block;
+    font-size: 12px;
+    color: var(--chart-sub);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .skinbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .skinbar label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--chart-sub);
+  }
+  select, button {
+    font: inherit;
+    min-height: 44px;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    select, button { transition: none; }
+  }
+  .skinbar select {
+    padding: 6px 10px;
+    border: 1px solid var(--chart-ink);
+    border-radius: var(--radius);
+    background: var(--chart-surface);
+    color: var(--chart-ink);
+    font-weight: 600;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  main {
+    padding: 20px 0 36px;
+    display: grid;
+    gap: 18px;
+  }
+  .hero {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+  html[data-skin="alt"] .hero {
+    grid-template-columns: 1fr 1.55fr;
+  }
+  html[data-skin="alt"] .focal-card {
+    order: -1;
+  }
+  .panel {
+    background: var(--chart-surface);
+    border: 1px solid var(--chart-rule);
+    border-radius: var(--radius);
+    padding: var(--panel-pad);
+  }
+  .chart-panel {
+    display: grid;
+    gap: 12px;
+    align-content: space-between;
+  }
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--chart-sub);
+  }
+  h1 {
+    margin: 2px 0 0;
+    font-size: clamp(20px, 2.2vw, 26px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+  .tide-canvas-wrap {
+    width: 100%;
+    border: 1px solid var(--chart-rule);
+    background: var(--chart-paper);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  canvas.tide-chart {
+    display: block;
+    width: 100%;
+    height: 196px;
+  }
+  .chart-legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--chart-sub);
+  }
+  .dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: -1px;
+  }
+  .focal-card {
+    display: grid;
+    align-content: space-between;
+    gap: 16px;
+    border-top: 4px solid var(--chart-primary);
+  }
+  .focal-value {
+    font-size: clamp(38px, 4.4vw, 52px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--chart-ink);
+    margin: 6px 0 4px;
+  }
+  .focal-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--chart-muted);
+    color: var(--chart-primary);
+    border-radius: var(--radius);
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    border-top: 1px solid var(--chart-rule);
+    padding-top: 14px;
+  }
+  .kpi {
+    display: grid;
+    gap: 2px;
+  }
+  .kpi strong {
+    font-size: 22px;
+    line-height: 1.1;
+  }
+  .kpi span {
+    font-size: 12px;
+    color: var(--chart-sub);
+  }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px var(--panel-pad);
+  }
+  .filter-group, .density-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    padding: 8px 14px;
+    border: 1px solid var(--chart-rule);
+    background: var(--chart-surface);
+    color: var(--chart-ink);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--chart-primary);
+    border-color: var(--chart-primary);
+    color: var(--chart-on-primary);
+  }
+  .shell {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .queue-list {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .vessel-btn {
+    width: 100%;
+    text-align: left;
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr 0.7fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: var(--cell-pad) 14px;
+    background: var(--chart-paper);
+    color: var(--chart-ink);
+    border: 1px solid var(--chart-rule);
+    border-left: 4px solid transparent;
+    border-radius: var(--radius);
+  }
+  .vessel-btn:hover {
+    border-color: var(--chart-primary);
+  }
+  .vessel-btn[aria-current="true"] {
+    background: var(--chart-muted);
+    border-color: var(--chart-primary);
+    border-left-color: var(--chart-primary);
+  }
+  .vessel-name {
+    font-weight: 700;
+    display: block;
+  }
+  .vessel-meta {
+    font-size: 12px;
+    color: var(--chart-sub);
+    display: block;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: var(--radius);
+    white-space: nowrap;
+  }
+  .badge-pending { background: var(--chart-wait-bg); color: var(--chart-wait); }
+  .badge-cleared { background: var(--chart-ok-bg); color: var(--chart-ok); }
+  .badge-hold { background: var(--chart-hold-bg); color: var(--chart-hold); }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+    padding: 14px 0;
+    border-top: 1px solid var(--chart-rule);
+    border-bottom: 1px solid var(--chart-rule);
+  }
+  .detail-item span {
+    display: block;
+    font-size: 12px;
+    color: var(--chart-sub);
+  }
+  .detail-item strong {
+    display: block;
+    font-size: 16px;
+    margin-top: 2px;
+  }
+  .margin-box {
+    padding: 12px 14px;
+    background: var(--chart-muted);
+    border-left: 4px solid var(--chart-primary);
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  .margin-box.warn {
+    border-left-color: var(--chart-signal);
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    padding: 10px 18px;
+    border: 1px solid var(--chart-primary);
+    background: var(--chart-primary);
+    color: var(--chart-on-primary);
+    font-weight: 700;
+    border-radius: var(--radius);
+  }
+  .btn-secondary {
+    padding: 10px 16px;
+    border: 1px solid var(--chart-rule);
+    background: var(--chart-paper);
+    color: var(--chart-ink);
+    font-weight: 600;
+    border-radius: var(--radius);
+  }
+  .status-log {
+    margin: 14px 0 0;
+    min-height: 22px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--chart-primary);
+  }
+  .empty-state {
+    padding: 24px 16px;
+    text-align: center;
+    color: var(--chart-sub);
+    border: 1px dashed var(--chart-rule);
+    border-radius: var(--radius);
+  }
+  .fine {
+    margin: 0;
+    font-size: 12px;
+    color: var(--chart-sub);
+  }
+  @media (max-width: 860px) {
+    .hero, html[data-skin="alt"] .hero, .shell {
+      grid-template-columns: 1fr;
+    }
+    html[data-skin="alt"] .focal-card {
+      order: 0;
+    }
+    .vessel-btn {
+      grid-template-columns: 1fr auto;
+      gap: 6px 12px;
+    }
+    .vessel-berth, .vessel-draft {
+      font-size: 13px;
+    }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#workbench">跳至泊位调度队列</a>
+<header>
+  <div class="wrap mast">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>
+        <polygon points="12,7 15,12 12,17 9,12" fill="currentColor"/>
+      </svg>
+      <div>
+        <strong>Port Ledger · 东海引航泊位调度台</strong>
+        <span>Harbor Berth &amp; Tide Clearance Console</span>
+      </div>
+    </div>
+    <div class="skinbar">
+      <label for="site-style">海图视觉
+        <select id="site-style">
+          <option value="default">海图蓝晒</option>
+          <option value="alt">夜航雷达</option>
+        </select>
+      </label>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-label="主航道潮位与态势概览">
+    <div class="panel chart-panel">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">CHANNEL TIDE PROFILE · 06:00–18:00</span>
+          <h1>主航道潮位曲线与船舶吃水余量</h1>
+        </div>
+        <span class="mono eyebrow" id="chart-vessel-tag">当前比对：MV 沧澜号 · 吃水 11.4m</span>
+      </div>
+      <div class="tide-canvas-wrap">
+        <canvas class="tide-chart" id="tide-chart" aria-label="12小时主航道潮位与当前船舶吃水对比图"></canvas>
+      </div>
+      <div class="chart-legend">
+        <span><i class="dot" style="background:var(--chart-primary)"></i>预测潮位 (m)</span>
+        <span><i class="dot" style="background:var(--chart-signal)"></i>当前船舶吃水线</span>
+        <span><i class="dot" style="background:var(--chart-ok)"></i>安全富裕水深基准 (≥ 1.2m)</span>
+      </div>
+    </div>
+
+    <div class="panel focal-card">
+      <div>
+        <span class="eyebrow">PRIMARY FOCAL POINT · 08:40 实测</span>
+        <div class="focal-value mono">14.2m</div>
+        <div class="focal-delta mono">涨潮窗口 · 剩余 3h 20m</div>
+      </div>
+      <div class="kpi-strip" aria-label="调度队列计数">
+        <div class="kpi">
+          <strong class="mono" id="count-pending">3</strong>
+          <span>待放行</span>
+        </div>
+        <div class="kpi">
+          <strong class="mono" id="count-cleared">1</strong>
+          <span>已签发</span>
+        </div>
+        <div class="kpi">
+          <strong class="mono" id="count-hold">1</strong>
+          <span>候潮</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel toolbar" aria-label="筛选与密度控制">
+    <div class="filter-group" role="group" aria-label="按放行状态筛选">
+      <button type="button" class="chip" data-filter="all" aria-pressed="true">全部</button>
+      <button type="button" class="chip" data-filter="pending" aria-pressed="false">待放行</button>
+      <button type="button" class="chip" data-filter="cleared" aria-pressed="false">已签发</button>
+      <button type="button" class="chip" data-filter="hold" aria-pressed="false">候潮</button>
+    </div>
+    <div class="density-group" role="group" aria-label="界面密度切换">
+      <button type="button" class="chip" data-density-btn="compact" aria-pressed="true">紧凑值守 12px</button>
+      <button type="button" class="chip" data-density-btn="airy" aria-pressed="false">宽松复核 20px</button>
+    </div>
+  </section>
+
+  <section id="workbench" class="shell" aria-label="泊位队列与放行复核">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>待调度进港队列</h2>
+        <span class="eyebrow mono" id="queue-count">显示 5 艘</span>
+      </div>
+      <div class="queue-list" id="queue-list"></div>
+    </div>
+
+    <aside class="panel" aria-label="选中船舶放行详情">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow mono" id="detail-imo">IMO 9841203</span>
+          <h2 id="detail-name">MV 沧澜号</h2>
+        </div>
+        <span class="badge badge-pending" id="detail-badge">待放行</span>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span>指派泊位</span>
+          <strong class="mono" id="detail-berth">B-04</strong>
+        </div>
+        <div class="detail-item">
+          <span>货物类型</span>
+          <strong id="detail-cargo">集装箱 · 4200 TEU</strong>
+        </div>
+        <div class="detail-item">
+          <span>实际吃水</span>
+          <strong class="mono" id="detail-draft">11.4m</strong>
+        </div>
+        <div class="detail-item">
+          <span>当班引航员</span>
+          <strong id="detail-pilot">陈致远</strong>
+        </div>
+      </div>
+      <div class="margin-box" id="margin-box"></div>
+      <div class="actions">
+        <button type="button" class="btn-primary" id="btn-approve">签发靠泊指令</button>
+        <button type="button" class="btn-secondary" id="btn-hold">退回候潮</button>
+      </div>
+      <p class="status-log" id="status-log" role="status"></p>
+    </aside>
+  </section>
+
+  <p class="fine">交互样例：演示语义化设计 Token、单一视觉焦点、像素级密度切换与双风格状态保留，仅在本地更新调度指令。</p>
+</main>
+
+<script>
+const CURRENT_TIDE = 14.2;
+const vessels = [
+  { id: 'v1', name: 'MV 沧澜号', imo: 'IMO 9841203', berth: 'B-04', cargo: '集装箱 · 4200 TEU', draft: 11.4, pilot: '陈致远', eta: '09:15', status: 'pending' },
+  { id: 'v2', name: 'MT 潮汐星', imo: 'IMO 9763018', berth: 'B-02', cargo: '液化气 · 38000 DWT', draft: 12.6, pilot: '林叙白', eta: '09:40', status: 'pending' },
+  { id: 'v3', name: 'MV 远洋松', imo: 'IMO 9910452', berth: 'B-07', cargo: '散货船 · 铁矿砂', draft: 10.1, pilot: '周明川', eta: '10:05', status: 'cleared' },
+  { id: 'v4', name: 'MV 东屿轮', imo: 'IMO 9684419', berth: 'B-05', cargo: '滚装船 · 商品车', draft: 13.5, pilot: '苏闻野', eta: '10:50', status: 'hold' },
+  { id: 'v5', name: 'MT 岚山号', imo: 'IMO 9827740', berth: 'B-01', cargo: '成品油 · 24000 DWT', draft: 11.9, pilot: '沈青禾', eta: '11:20', status: 'pending' }
+];
+const statusText = { pending: '待放行', cleared: '已签发', hold: '候潮' };
+const badgeClass = { pending: 'badge badge-pending', cleared: 'badge badge-cleared', hold: 'badge badge-hold' };
+let activeFilter = 'all';
+let selectedId = 'v1';
+
+// 切换海图蓝晒与夜航雷达风格，保留筛选、密度和放行指令状态并重绘潮位曲线。
+document.querySelector('#site-style').addEventListener('change', event => {
+  document.documentElement.dataset.skin = event.target.value;
+  drawTideChart();
+});
+
+// 切换紧凑值守与宽松复核密度，直观体现像素级间距决策。
+document.querySelectorAll('[data-density-btn]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const mode = btn.dataset.densityBtn;
+    document.documentElement.dataset.density = mode;
+    document.querySelectorAll('[data-density-btn]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  });
+});
+
+document.querySelectorAll('[data-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeFilter = btn.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    renderQueue();
+  });
+});
+
+// 依据当前筛选与选中项渲染队列，确保列表与详情面板同步。
+function renderQueue() {
+  const list = document.querySelector('#queue-list');
+  const visible = activeFilter === 'all' ? vessels : vessels.filter(v => v.status === activeFilter);
+  document.querySelector('#queue-count').textContent = `显示 ${visible.length} 艘`;
+  document.querySelector('#count-pending').textContent = String(vessels.filter(v => v.status === 'pending').length);
+  document.querySelector('#count-cleared').textContent = String(vessels.filter(v => v.status === 'cleared').length);
+  document.querySelector('#count-hold').textContent = String(vessels.filter(v => v.status === 'hold').length);
+  if (!visible.length) {
+    list.innerHTML = '<div class="empty-state">当前筛选下无匹配船舶。</div>';
+    return;
+  }
+  if (!visible.some(v => v.id === selectedId)) selectedId = visible[0].id;
+  list.innerHTML = '';
+  for (const v of visible) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'vessel-btn';
+    btn.dataset.vesselId = v.id;
+    if (v.id === selectedId) btn.setAttribute('aria-current', 'true');
+    btn.innerHTML = `
+      <span><span class="vessel-name">${v.name}</span><span class="vessel-meta mono">${v.imo} · ETA ${v.eta}</span></span>
+      <span class="vessel-berth mono">泊位 ${v.berth}</span>
+      <span class="vessel-draft mono">吃水 ${v.draft.toFixed(1)}m</span>
+      <span class="${badgeClass[v.status]}">${statusText[v.status]}</span>`;
+    btn.addEventListener('click', () => {
+      selectedId = v.id;
+      document.querySelector('#status-log').textContent = '';
+      renderQueue();
+      renderDetail();
+    });
+    list.appendChild(btn);
+  }
+  renderDetail();
+}
+
+// 更新右侧复核面板及富裕水深提示，并触发潮位图重绘。
+function renderDetail() {
+  const v = vessels.find(item => item.id === selectedId) || vessels[0];
+  const margin = +(CURRENT_TIDE - v.draft).toFixed(1);
+  const safe = margin >= 1.2;
+  document.querySelector('#detail-imo').textContent = `${v.imo} · ETA ${v.eta}`;
+  document.querySelector('#detail-name').textContent = v.name;
+  const badge = document.querySelector('#detail-badge');
+  badge.className = badgeClass[v.status];
+  badge.textContent = statusText[v.status];
+  document.querySelector('#detail-berth').textContent = v.berth;
+  document.querySelector('#detail-cargo').textContent = v.cargo;
+  document.querySelector('#detail-draft').textContent = `${v.draft.toFixed(1)}m`;
+  document.querySelector('#detail-pilot').textContent = v.pilot;
+  document.querySelector('#chart-vessel-tag').textContent = `当前比对：${v.name} · 吃水 ${v.draft.toFixed(1)}m`;
+  const box = document.querySelector('#margin-box');
+  box.className = safe ? 'margin-box' : 'margin-box warn';
+  box.textContent = safe
+    ? `当前富裕水深 +${margin.toFixed(1)}m（满足 ≥ 1.2m 引航安全阈值），可立即签发靠泊指令。`
+    : `当前富裕水深仅 +${margin.toFixed(1)}m（低于 1.2m 阈值），建议退回候潮等待高潮窗。`;
+  drawTideChart();
+}
+
+function updateSelectedStatus(nextStatus, message) {
+  const v = vessels.find(item => item.id === selectedId);
+  if (!v) return;
+  v.status = nextStatus;
+  document.querySelector('#status-log').textContent = message(v);
+  renderQueue();
+}
+
+document.querySelector('#btn-approve').addEventListener('click', () => {
+  updateSelectedStatus('cleared', v => `已签发靠泊指令：${v.name} 进靠 ${v.berth}（引航员 ${v.pilot}）。`);
+});
+
+document.querySelector('#btn-hold').addEventListener('click', () => {
+  updateSelectedStatus('hold', v => `已退回候潮：${v.name} 暂缓进入主航道。`);
+});
+
+// 绘制 12 小时潮位曲线与选中船舶吃水对比线，随视觉皮肤自动适配配色。
+function drawTideChart() {
+  const canvas = document.querySelector('#tide-chart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(300, Math.round(canvas.clientWidth || 720));
+  const h = 196;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const isDark = document.documentElement.dataset.skin === 'alt';
+  const styles = getComputedStyle(document.documentElement);
+  const bg = styles.getPropertyValue('--chart-paper').trim();
+  const primary = styles.getPropertyValue('--chart-primary').trim();
+  const signal = styles.getPropertyValue('--chart-signal').trim();
+  const ok = styles.getPropertyValue('--chart-ok').trim();
+  const grid = isDark ? 'rgba(56,189,248,0.14)' : 'rgba(30,41,59,0.10)';
+  const labelInk = isDark ? '#9cb4c7' : '#475569';
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  const padL = 46, padR = 20, padT = 18, padB = 28;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const minM = 9, maxM = 16;
+  const yOf = m => padT + plotH * (1 - (m - minM) / (maxM - minM));
+
+  ctx.strokeStyle = grid;
+  ctx.lineWidth = 1;
+  ctx.font = '11px ui-monospace, monospace';
+  ctx.fillStyle = labelInk;
+  for (let m = 10; m <= 15; m++) {
+    const y = Math.round(yOf(m)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    ctx.fillText(`${m}m`, 8, y + 4);
+  }
+  const hours = w < 420 ? ['06:00', '10:00', '14:00', '18:00'] : ['06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '18:00'];
+  hours.forEach((label, idx) => {
+    const x = padL + (plotW * idx) / (hours.length - 1);
+    ctx.fillText(label, x - 16, h - 8);
+  });
+
+  // 潮位曲线
+  ctx.beginPath();
+  for (let i = 0; i <= 48; i++) {
+    const t = i / 48;
+    const x = padL + t * plotW;
+    const tide = 12.4 + 2.3 * Math.sin(t * Math.PI * 1.45 - 0.25);
+    const y = yOf(tide);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = primary;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // 安全阈值线 (当前潮位 - 1.2m)
+  const safeY = yOf(CURRENT_TIDE - 1.2);
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = ok;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(padL, safeY); ctx.lineTo(w - padR, safeY); ctx.stroke();
+  ctx.restore();
+
+  // 当前选中船舶吃水线
+  const v = vessels.find(item => item.id === selectedId) || vessels[0];
+  const draftY = yOf(v.draft);
+  ctx.strokeStyle = signal;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(padL, draftY); ctx.lineTo(w - padR, draftY); ctx.stroke();
+  ctx.fillStyle = signal;
+  ctx.font = 'bold 11px ui-monospace, monospace';
+  ctx.fillText(`${v.name} 吃水 ${v.draft.toFixed(1)}m`, padL + 8, Math.max(padT + 12, draftY - 6));
+}
+
+window.addEventListener('resize', drawTideChart);
+renderQueue();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09T08:37:28Z",
-  "count": 6,
+  "generated_at": "2026-12-10T12:10:00Z",
+  "count": 7,
   "items": [
     {
       "id": "res_cf2cfcaf8151",
@@ -77,6 +77,21 @@
       "source_commit": "a79765242d31b158ce279f11a88f7eb155a52aea",
       "content_sha256": "39682f8217a86fc24d59ad1dc336720b7020039019d21cf93e099d7cdbd444d2",
       "license_notice": "MIT License\n\nCopyright GitHub, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+    },
+    {
+      "id": "res_9e5a2b91e3ff",
+      "slug": "interface-design",
+      "type": "skill",
+      "title": "Interface Design · 港口泊位与潮汐调度台",
+      "description": "用语义化设计 Token、单一潮位视觉焦点、像素级密度切换与泊位队列复核演示产品级工作台界面。",
+      "verified": true,
+      "file": "skills/interface-design/SKILL.md",
+      "source_repo": "Dammyjay93/interface-design",
+      "source_path": ".claude/skills/interface-design/SKILL.md",
+      "source_commit": "2f9be3206855bcb2d1d0af262c8bae25cba6658d",
+      "content_sha256": "720b31a31276e899fbe3006a33cbfeaceb77a73ba4c27b80d29afd38c8b7b208",
+      "license": "MIT",
+      "updated_at": "2026-12-10T12:10:00Z"
     },
     {
       "id": "res_7929646f0d65",
